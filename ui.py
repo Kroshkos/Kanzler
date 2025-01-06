@@ -462,45 +462,111 @@ class AddStudentPage(ft.Column):
             ],
         )
 
+
+        self.if_social_origin = ft.TextField(label="Социальное происхождение", width=300)
+        self.if_family_composition = ft.TextField(label="Состав семьи", width=300)
+        self.if_number_of_children = ft.TextField(label="Количество детей", width=300)
+        self.if_dysfunctional_relatives = ft.TextField(label="Неблагополучные родственники", width=300)
+        self.rd_father_surname = ft.TextField(label="Фамилия", width=300)
+        self.rd_father_name = ft.TextField(label="Имя", width=300)
+        self.rd_father_lastname = ft.TextField(label="Отчество", width=300)
+        self.rd_father_date_of_birth = ft.TextField(label="Дата рождения", width=300)
+        self.rd_father_place_of_birth = ft.TextField(label="Место рождения", width=300)
+        self.rd_father_citizenship = ft.TextField(label="Гражданство", width=300)
+        self.rd_father_passport_series = ft.TextField(label="Серия паспорта", width=300)
+        self.rd_father_passport_number = ft.TextField(label="Номер паспорта", width=300)
+        self.rd_father_passport_date_given = ft.TextField(label="Дата выдачи", width=300)
+        self.rd_father_passport_place_given = ft.TextField(label="Кем выдан", width=300) 
+        self.rd_father_passport_unit_code_given = ft.TextField(label="Код подразделения", width=300)
+        self.rd_father_number = ft.TextField(label="Телефон", width=300)
+        self.rd_mother_surname = ft.TextField(label="Фамилия", width=300)
+        self.rd_mother_name = ft.TextField(label="Имя", width=300)
+        self.rd_mother_lastname = ft.TextField(label="Отчество", width=300)
+        self.rd_mother_date_of_birth = ft.TextField(label="Дата рождения", width=300)
+        self.rd_mother_place_of_birth = ft.TextField(label="Место рождения", width=300)
+        self.rd_mother_citizenship = ft.TextField(label="Гражданство", width=300)
+        self.rd_mother_passport_series = ft.TextField(label="Серия паспорта", width=300)
+        self.rd_mother_passport_number = ft.TextField(label="Номер паспорта", width=300)
+        self.rd_mother_passport_date_given = ft.TextField(label="Дата выдачи", width=300)
+        self.rd_mother_passport_place_given = ft.TextField(label="Кем выдан", width=300) 
+        self.rd_mother_passport_unit_code_given = ft.TextField(label="Код подразделения", width=300)
+        self.rd_mother_number = ft.TextField(label="Телефон", width=300)
+        self.rd_other_info = ft.TextField(label="Другая информация", width=300)
+
         family_info = ft.ExpansionTile(
-            title=ft.Text("ExpansionTile 4"),
-            subtitle=ft.Text("Leading expansion arrow icon"),
-            affinity=ft.TileAffinity.LEADING,
+            title=ft.Text("Информация о семье"),
+            subtitle=ft.Text("Данные о родственниках курсанта"),
+            affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=False,
-            collapsed_text_color=ft.colors.BLUE,
-            text_color=ft.colors.BLUE,
+            maintain_state=True,
+            collapsed_text_color=ft.colors.RED,
+            text_color=ft.colors.RED,
             controls=[
-                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
-            ],
-        )
-
-        dp_info = ft.ExpansionTile(
-            title=ft.Text("ExpansionTile 4"),
-            subtitle=ft.Text("Leading expansion arrow icon"),
-            affinity=ft.TileAffinity.LEADING,
-            initially_expanded=False,
-            collapsed_text_color=ft.colors.BLUE,
-            text_color=ft.colors.BLUE,
-            controls=[
-                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
-            ],
-        )
-
-        dr_info = ft.ExpansionTile(
-            title=ft.Text("ExpansionTile 4"),
-            subtitle=ft.Text("Leading expansion arrow icon"),
-            affinity=ft.TileAffinity.LEADING,
-            initially_expanded=False,
-            collapsed_text_color=ft.colors.BLUE,
-            text_color=ft.colors.BLUE,
-            controls=[
-                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
-                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+                ft.ExpansionTile(
+                    title=ft.Text("Общие данные"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.if_social_origin,
+                            self.if_family_composition,
+                            self.if_number_of_children,
+                            self.if_dysfunctional_relatives
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Данные отца"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.rd_father_surname,
+                            self.rd_father_name,
+                            self.rd_father_lastname,
+                            self.rd_father_date_of_birth,
+                            self.rd_father_place_of_birth,
+                            self.rd_father_citizenship,
+                            self.rd_father_passport_series,
+                            self.rd_father_passport_number,
+                            self.rd_father_passport_date_given,
+                            self.rd_father_passport_place_given,
+                            self.rd_father_passport_unit_code_given,
+                            self.rd_father_number
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Данные матери"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.rd_mother_surname,
+                            self.rd_mother_name,
+                            self.rd_mother_lastname,
+                            self.rd_mother_date_of_birth,
+                            self.rd_mother_place_of_birth,
+                            self.rd_mother_citizenship,
+                            self.rd_mother_passport_series,
+                            self.rd_mother_passport_number,
+                            self.rd_mother_passport_date_given,
+                            self.rd_mother_passport_place_given,
+                            self.rd_mother_passport_unit_code_given,
+                            self.rd_mother_number
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Другая информация"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.rd_other_info
+                    ],
+                ),
             ],
         )
     
@@ -511,8 +577,6 @@ class AddStudentPage(ft.Column):
             ld_info,
             pvk_info,
             family_info,
-            dp_info,
-            dr_info,
             self.back_button
         ]
 

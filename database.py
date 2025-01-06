@@ -105,7 +105,7 @@ def init_db():
         ld_pvk_messenger_main TEXT,
         ld_pvk_messenger_additional TEXT,
         if_social_origin TEXT,
-        if_family composition TEXT,
+        if_family_composition TEXT,
         if_number_of_children INTEGER,
         if_dysfunctional_relatives TEXT,
         da_score_chemistry INTEGER,
