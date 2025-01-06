@@ -39,7 +39,7 @@ def init_db():
         o_religion TEXT,
         o_marital_status TEXT,
         o_occupation_before_military_service TEXT,
-        o_bad habits TEXT,
+        o_bad_habits TEXT,
         o_health_status TEXT,
         o_sports_categories TEXT,
         o_interests TEXT,
@@ -54,6 +54,7 @@ def init_db():
         ld_pasport_unit_code_given TEXT,
         ld_pasport_place_given TEXT,
         ld_passport_children TEXT,
+        ld_vb_personal_number
         ld_vb_series TEXT,
         ld_vb_number INTEGER,
         ld_vb_date_given TEXT,

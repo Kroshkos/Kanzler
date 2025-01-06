@@ -145,85 +145,114 @@ class AddStudentPage(ft.Column):
         super().__init__()
         self.page = page
 
-        # Секции для ввода данных
-        self.general_section = self.create_section("Общие данные", [
-            ft.TextField(label="Фамилия"),
-            ft.TextField(label="Имя"),
-            ft.TextField(label="Отчество"),
-            ft.TextField(label="Пол"),
-            ft.TextField(label="Возраст"),
-            ft.TextField(label="Курс"),
-            ft.TextField(label="Группа"),
-            ft.TextField(label="Дата рождения"),
-            ft.TextField(label="Место рождения"),
-            ft.TextField(label="Гражданство"),
-            ft.TextField(label="Национальность"),
-            ft.TextField(label="Вероисповедание"),
-            ft.TextField(label="Семейное положение"),
-            ft.TextField(label="Место жительства"),
-            ft.TextField(label="Номер телефона"),
-            ft.TextField(label="Электронная почта")
-        ])
-
-        self.passport_section = self.create_section("Личные документы: Паспорт", [
-            ft.TextField(label="Серия паспорта"),
-            ft.TextField(label="Номер паспорта"),
-            ft.TextField(label="Дата выдачи паспорта"),
-            ft.TextField(label="Код подразделения"),
-            ft.TextField(label="Кем выдан паспорт"),
-            ft.TextField(label="Дети (если есть)")
-        ])
-
-        self.vb_section = self.create_section("Личные документы: Военный билет", [
-            ft.TextField(label="Серия военного билета"),
-            ft.TextField(label="Номер военного билета"),
-            ft.TextField(label="Дата выдачи военного билета"),
-            ft.TextField(label="Кем выдан военный билет")
-        ])
-
-        # Кнопки
-        self.add_button = ft.ElevatedButton("Добавить", on_click=self.add_student_click)
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
-        self.controls = [
-            ft.Text("Добавить студента", size=20, weight="bold"),
-            self.general_section,
-            self.passport_section,
-            self.vb_section,
-            ft.Divider(),
-            self.add_button,
-            self.back_button
-        ]
-
-    def create_section(self, title, fields):
-        return ft.ExpansionPanel(
-            header=ft.Text(title, weight="bold"),
-            content=ft.Column(fields, spacing=10)
+        self.surname = ft.TextField(label="Фамилия", width=300)
+        self.name = ft.TextField(label="Имя", width=300)
+        self.lastname = ft.TextField(label="Отчество", width=300)
+        self.course = ft.TextField(label="Курс набора", width=300)
+        self.group_name = ft.TextField(label="Группа", width=300)
+        self.personal_number = ft.TextField(label="Личный номер", width=300)
+        self.gender = ft.Dropdown(
+            label="Пол",
+            options=[
+                ft.dropdown.Option("Мужской"),
+                ft.dropdown.Option("Женский")
+            ]
         )
+        self.age = ft.TextField(label="Возраст", width=300)
+        self.birth_date = ft.TextField(label="Дата рождения", width=300)
+        self.birth_place = ft.TextField(label="Место рождения", width=300)
+        self.citizenship = ft.TextField(label="Гражданство", width=300)
+        self.nationality = ft.TextField(label="Национальность", width=300)
+        self.religion = ft.TextField(label="Вероисповедание", width=300)
+        self.marital_status = ft.TextField(label="Семейное положение", width=300)
+        self.residence_place = ft.TextField(label="Место жительства", width=300)
+        self.phone_number = ft.TextField(label="Номер телефона", width=300)
+        self.email = ft.TextField(label="Электронная почта", width=300)
+        
 
-    # Обработчик нажатия кнопки "Добавить"
-    def add_student_click(self, e):
-        # Сбор данных из секций
-        general_data = {field.label: field.value for field in self.general_section.content.controls}
-        passport_data = {field.label: field.value for field in self.passport_section.content.controls}
-        vb_data = {field.label: field.value for field in self.vb_section.content.controls}
-
-        # Объединение данных в один словарь
-        data = {**general_data, **passport_data, **vb_data}
-        columns = ", ".join(data.keys())
-        placeholders = ", ".join(["?" for _ in data.values()])
-        query = f"INSERT INTO students ({columns}) VALUES ({placeholders})"
-
-        execute_query(query, tuple(data.values()))
-
-        self.page.snack_bar = ft.SnackBar(ft.Text("Студент добавлен!"))
-        self.page.snack_bar.open = True
-        self.page.update()
-
+        o_info = ft.ExpansionTile(
+                title=ft.Text("Общие данные"),
+                subtitle=ft.Text("Основная информация о курсанте"),
+                affinity=ft.TileAffinity.LEADING,
+                initially_expanded=True,
+                collapsed_text_color=ft.colors.BLUE,
+                text_color=ft.colors.BLUE,
+                controls=[
+                    self.surname,
+                    self.name,
+                    self.lastname,
+                    self.course,
+                    self.group_name,
+                    self.personal_number,
+                    self.gender,
+                    self.age,
+                    self.birth_date,
+                    self.birth_place,
+                    self.citizenship,
+                    self.nationality,    
+                    self.religion,
+                    self.marital_status,
+                    self.residence_place,
+                    self.phone_number,
+                    self.email
+                ],
+            )
+        
+        ld_info = ft.ExpansionTile(
+                title=ft.Text("ExpansionTile 1"),
+                subtitle=ft.Text("Trailing expansion arrow icon"),
+                affinity=ft.TileAffinity.PLATFORM,
+                initially_expanded=True,
+                maintain_state=True,
+                collapsed_text_color=ft.colors.RED,
+                text_color=ft.colors.RED,
+                controls=[
+                    ft.ExpansionTile(
+                    title=ft.Text("ExpansionTile 1/1"),
+                    subtitle=ft.Text("Leading expansion arrow icon"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                        ft.ListTile(title=ft.Text("This is sub-tile number 3")),
+                        ft.ListTile(title=ft.Text("This is sub-tile number 4")),
+                        ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+                    ],
+                    ),
+                ],
+            )
+        
+        pvk_info = ft.ExpansionTile(
+                title=ft.Text("ExpansionTile 4"),
+                subtitle=ft.Text("Leading expansion arrow icon"),
+                affinity=ft.TileAffinity.LEADING,
+                initially_expanded=False,
+                collapsed_text_color=ft.colors.BLUE,
+                text_color=ft.colors.BLUE,
+                controls=[
+                    ft.ListTile(title=ft.Text("This is sub-tile number 3")),
+                    ft.ListTile(title=ft.Text("This is sub-tile number 4")),
+                    ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+                ],
+            )
+        
+        self.controls = [
+            ft.ListView(
+                ft.Text("Добавление студента", size=20, weight="bold"),
+                o_info,
+                ld_info,
+                pvk_info,
+                self.back_button
+            )
+        ]
+        
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
         self.page.controls.clear()
-        self.page.add(KadriWorkPage(self.page))
+        self.page.add(KantslerApp(self.page))
         self.page.update()
 
 # Страница "Показать студентов"
