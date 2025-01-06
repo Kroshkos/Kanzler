@@ -240,13 +240,11 @@ class AddStudentPage(ft.Column):
             )
         
         self.controls = [
-            ft.ListView(
                 ft.Text("Добавление студента", size=20, weight="bold"),
                 o_info,
                 ld_info,
                 pvk_info,
                 self.back_button
-            )
         ]
         
     # Обработчик нажатия кнопки "Назад"
