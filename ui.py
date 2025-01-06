@@ -144,109 +144,378 @@ class AddStudentPage(ft.Column):
     def __init__(self, page):
         super().__init__()
         self.page = page
+        self.scroll = True  # Включаем прокрутку для Column
+        self.expand = True  # Занимаем всё доступное пространство
 
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
-        self.surname = ft.TextField(label="Фамилия", width=300)
-        self.name = ft.TextField(label="Имя", width=300)
-        self.lastname = ft.TextField(label="Отчество", width=300)
-        self.course = ft.TextField(label="Курс набора", width=300)
-        self.group_name = ft.TextField(label="Группа", width=300)
-        self.personal_number = ft.TextField(label="Личный номер", width=300)
-        self.gender = ft.Dropdown(
+        self.o_surname = ft.TextField(label="Фамилия", width=300)
+        self.o_name = ft.TextField(label="Имя", width=300)
+        self.o_lastname = ft.TextField(label="Отчество", width=300)
+        self.o_course = ft.TextField(label="Курс набора", width=300)
+        self.o_group_name = ft.TextField(label="Группа", width=300)
+        self.o_gender = ft.Dropdown(
             label="Пол",
             options=[
                 ft.dropdown.Option("Мужской"),
                 ft.dropdown.Option("Женский")
             ]
         )
-        self.age = ft.TextField(label="Возраст", width=300)
-        self.birth_date = ft.TextField(label="Дата рождения", width=300)
-        self.birth_place = ft.TextField(label="Место рождения", width=300)
-        self.citizenship = ft.TextField(label="Гражданство", width=300)
-        self.nationality = ft.TextField(label="Национальность", width=300)
-        self.religion = ft.TextField(label="Вероисповедание", width=300)
-        self.marital_status = ft.TextField(label="Семейное положение", width=300)
-        self.residence_place = ft.TextField(label="Место жительства", width=300)
-        self.phone_number = ft.TextField(label="Номер телефона", width=300)
-        self.email = ft.TextField(label="Электронная почта", width=300)
+        self.o_age = ft.TextField(label="Возраст", width=300)
+        self.o_date_of_birth = ft.TextField(label="Дата рождения", width=300)
+        self.o_place_of_birth = ft.TextField(label="Место рождения", width=910)
+        self.o_citizenship = ft.TextField(label="Гражданство", width=300)
+        self.o_nationality = ft.TextField(label="Национальность", width=300)
+        self.o_religion = ft.TextField(label="Вероисповедание", width=300)
+        self.o_marital_status = ft.TextField(label="Семейное положение", width=300)
+        self.o_residence_place = ft.TextField(label="Место жительства", width=910)
+        self.o_phone_number = ft.TextField(label="Номер телефона", width=300)
+        self.o_email = ft.TextField(label="Электронная почта", width=300)
         
-
         o_info = ft.ExpansionTile(
-                title=ft.Text("Общие данные"),
-                subtitle=ft.Text("Основная информация о курсанте"),
-                affinity=ft.TileAffinity.LEADING,
-                initially_expanded=True,
-                collapsed_text_color=ft.colors.BLUE,
-                text_color=ft.colors.BLUE,
-                controls=[
-                    self.surname,
-                    self.name,
-                    self.lastname,
-                    self.course,
-                    self.group_name,
-                    self.personal_number,
-                    self.gender,
-                    self.age,
-                    self.birth_date,
-                    self.birth_place,
-                    self.citizenship,
-                    self.nationality,    
-                    self.religion,
-                    self.marital_status,
-                    self.residence_place,
-                    self.phone_number,
-                    self.email
-                ],
-            )
-        
+            title=ft.Text("Общие данные"),
+            subtitle=ft.Text("Основная информация о курсанте"),
+            affinity=ft.TileAffinity.PLATFORM,
+            initially_expanded=True,
+            maintain_state=True,
+            collapsed_text_color=ft.colors.RED,
+            text_color=ft.colors.RED,
+            controls=[
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_surname,
+                            self.o_name,
+                            self.o_lastname,
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10, top=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_course,
+                            self.o_group_name,
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_gender,
+                            self.o_age,
+                            self.o_date_of_birth,
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_place_of_birth,
+                        ],
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_citizenship,
+                            self.o_nationality,
+                            self.o_religion,
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_marital_status,
+                            self.o_phone_number,
+                            self.o_email,
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.o_residence_place,
+                        ],
+                    ),
+                    margin=ft.margin.only(bottom=10),  # Отступ снизу
+                ),
+            ],
+        )
+
+        self.ld_passport_series = ft.TextField(label="Серия", width= 300)
+        self.ld_pasport_number = ft.TextField(label="Номер", width= 300)
+        self.ld_pasport_date_given = ft.TextField(label="Дата выдачи", width= 300)
+        self.ld_pasport_unit_code_given = ft.TextField(label="Код подразделения", width= 300)
+        self.ld_pasport_place_given = ft.TextField(label="Кем выдан", width= 300)
+        self.ld_passport_children = ft.TextField(label="Количество детей", width= 300)
+        self.ld_vb_personal_number = ft.TextField(label="Личный номер", width= 300)
+        self.ld_vb_series = ft.TextField(label="Серия", width= 300)
+        self.ld_vb_number = ft.TextField(label="Номер", width= 300)
+        self.ld_vb_date_given = ft.TextField(label="Дата выдачи", width= 300)
+        self.ld_vb_place_given = ft.TextField(label="Кем выдан", width= 300)
+        self.ld_vb_vs_date_of_conscription = ft.TextField(label="Дата призыва", width= 300)
+        self.ld_vb_vs_called_upon = ft.TextField(label="Кем призван", width= 300)
+        self.ld_vb_post_post = ft.TextField(label="Должность", width= 300)
+        self.ld_vb_post_assigned = ft.TextField(label="Кем назначен", width= 300)
+        self.ld_vb_post_date_assigned = ft.TextField(label="Дата назначения", width= 300)
+        self.ld_vb_post_number_order = ft.TextField(label="Номер приказа", width= 300)
+        self.ld_vb_rank_rank = ft.TextField(label="Звание", width= 300)
+        self.ld_vb_rank_assigned = ft.TextField(label="Кем присвоено", width= 300)
+        self.ld_vb_rank_date_assigned = ft.TextField(label="Дата присвоения", width= 300)
+        self.ld_vb_rank_number_order = ft.TextField(label="Номер приказа", width= 300)
+        self.ld_vb_fingerprinting_date = ft.TextField(label="Дата проведения дактилоскопии", width= 300)
+        self.ld_vb_fingerprinting_place = ft.TextField(label="Место проведения дактилоскопии", width= 300)
+        self.ld_vb_contract_number = ft.TextField(label="Какой по счету", width= 300)
+        self.ld_vb_contract_term = ft.TextField(label="Срок контракта", width= 300)
+        self.ld_vb_contract_date = ft.TextField(label="Дата заклячения", width= 300)
+        self.ld_vb_contract_number_order = ft.TextField(label="Номер приказа", width= 300)
+        self.ld_inn = ft.TextField(label="Номер ИНН", width= 300)
+        self.ld_snils = ft.TextField(label="Номер СНИЛС", width= 300)
+        self.ld_oms = ft.TextField(label="Номер ОМС", width= 300)
+        self.ld_education_tip = ft.TextField(label="Тип", width= 300)
+        self.ld_education_level = ft.TextField(label="Уровень образования", width= 300)
+        self.ld_education_series = ft.TextField(label="Серия", width= 300)
+        self.ld_education_number = ft.TextField(label="Номер", width= 300)
+        self.ld_education_date_given = ft.TextField(label="Дата выдачи", width= 300)
+        self.ld_education_name_given = ft.TextField(label="Образовательная организация", width= 300)
+        self.ld_education_city = ft.TextField(label="Город", width= 300)
+        self.ld_education_qualification = ft.TextField(label="Квалификация", width= 300)
+        self.ld_education_specialization = ft.TextField(label="Специальность", width= 300)
+        self.ld_education_form = ft.TextField(label="Форма обучения", width= 300)
+        self.ld_drl_series = ft.TextField(label="Серия", width= 300)
+        self.ld_drl_number = ft.TextField(label="Номер", width= 300)
+        self.ld_drl_date_given = ft.TextField(label="Дата выдачи", width= 300)
+        self.ld_drl_date_end = ft.TextField(label="Дата окончания действия", width= 300)
+        self.ld_drl_unit_code_given = ft.TextField(label="Код подразделения ГИБДД", width= 300)
+        self.ld_drl_category = ft.TextField(label="Категория ТС", width= 300)
+        self.ld_ccv_series = ft.TextField(label="Серия", width= 300)
+        self.ld_ccv_number = ft.TextField(label="Номер", width= 300)
+        self.ld_ccv_date_given = ft.TextField(label="Дата выдачи", width= 300)
+        self.ld_pvk_date_counted = ft.TextField(label="Дата съезда", width= 300)
+        self.ld_pvk_address = ft.TextField(label="Адрес проживания", width= 300)
+        self.ld_pvk_type_property = ft.TextField(label="Тип собственности", width= 300)
+        self.ld_pvk_additional_number = ft.TextField(label="Дополнительный номер телефона", width= 300)
+        self.ld_pvk_messenger_main = ft.TextField(label="Основной посыльный", width= 300)
+        self.ld_pvk_messenger_additional = ft.TextField(label="Запасной посыльный", width= 300)
+
+
         ld_info = ft.ExpansionTile(
-                title=ft.Text("ExpansionTile 1"),
-                subtitle=ft.Text("Trailing expansion arrow icon"),
-                affinity=ft.TileAffinity.PLATFORM,
-                initially_expanded=True,
-                maintain_state=True,
-                collapsed_text_color=ft.colors.RED,
-                text_color=ft.colors.RED,
-                controls=[
-                    ft.ExpansionTile(
-                    title=ft.Text("ExpansionTile 1/1"),
-                    subtitle=ft.Text("Leading expansion arrow icon"),
+            title=ft.Text("Личные документы"),
+            subtitle=ft.Text("Личные документы курсанта"),
+            affinity=ft.TileAffinity.PLATFORM,
+            initially_expanded=False,
+            maintain_state=True,
+            collapsed_text_color=ft.colors.RED,
+            text_color=ft.colors.RED,
+            controls=[
+                ft.ExpansionTile(
+                    title=ft.Text("Паспорт"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                        ft.ListTile(title=ft.Text("This is sub-tile number 3")),
-                        ft.ListTile(title=ft.Text("This is sub-tile number 4")),
-                        ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+                            self.ld_passport_series,
+                            self.ld_pasport_number,
+                            self.ld_pasport_date_given,
+                            self.ld_pasport_unit_code_given,
+                            self.ld_pasport_place_given,
+                            self.ld_passport_children
                     ],
-                    ),
-                ],
-            )
-        
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Военный билет"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_vb_personal_number,
+                            self.ld_vb_series,
+                            self.ld_vb_number,
+                            self.ld_vb_date_given,
+                            self.ld_vb_place_given,
+                            self.ld_vb_vs_date_of_conscription,
+                            self.ld_vb_vs_called_upon,
+                            self.ld_vb_post_post,
+                            self.ld_vb_post_assigned,
+                            self.ld_vb_post_date_assigned,
+                            self.ld_vb_post_number_order,
+                            self.ld_vb_rank_rank,
+                            self.ld_vb_rank_assigned,
+                            self.ld_vb_rank_date_assigned,
+                            self.ld_vb_rank_number_order,
+                            self.ld_vb_fingerprinting_date,
+                            self.ld_vb_fingerprinting_place,
+                            self.ld_vb_contract_number,
+                            self.ld_vb_contract_term,
+                            self.ld_vb_contract_date,
+                            self.ld_vb_contract_number_order
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("ИНН"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_inn
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("СНИЛС"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_snils
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("ОМС"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_oms
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Документ об уровне образования"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_education_tip,
+                            self.ld_education_level,
+                            self.ld_education_series,
+                            self.ld_education_number,
+                            self.ld_education_date_given,
+                            self.ld_education_name_given,
+                            self.ld_education_city,
+                            self.ld_education_qualification,
+                            self.ld_education_specialization,
+                            self.ld_education_form
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Водительское удостоверение"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_drl_series,
+                            self.ld_drl_number,
+                            self.ld_drl_date_given,
+                            self.ld_drl_date_end,
+                            self.ld_drl_unit_code_given,
+                            self.ld_drl_category
+                    ],
+                ),
+                ft.ExpansionTile(
+                    title=ft.Text("Удостоверение ветерана боевых действий"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                            self.ld_ccv_series,
+                            self.ld_ccv_number,
+                            self.ld_ccv_date_given
+                    ],
+                ),
+            ],
+
+        )
+
         pvk_info = ft.ExpansionTile(
-                title=ft.Text("ExpansionTile 4"),
-                subtitle=ft.Text("Leading expansion arrow icon"),
-                affinity=ft.TileAffinity.LEADING,
-                initially_expanded=False,
-                collapsed_text_color=ft.colors.BLUE,
-                text_color=ft.colors.BLUE,
-                controls=[
-                    ft.ListTile(title=ft.Text("This is sub-tile number 3")),
-                    ft.ListTile(title=ft.Text("This is sub-tile number 4")),
-                    ft.ListTile(title=ft.Text("This is sub-tile number 5")),
-                ],
-            )
-        
+            title=ft.Text("Документы ПВК"),
+            affinity=ft.TileAffinity.PLATFORM,
+            initially_expanded=False,
+            maintain_state=True,
+            collapsed_text_color=ft.colors.RED,
+            text_color=ft.colors.RED,
+            controls=[
+                self.ld_pvk_date_counted,
+                self.ld_pvk_address,
+                self.ld_pvk_type_property,
+                self.ld_pvk_additional_number,
+                self.ld_pvk_messenger_main,
+                self.ld_pvk_messenger_additional
+            ],
+        )
+
+        family_info = ft.ExpansionTile(
+            title=ft.Text("ExpansionTile 4"),
+            subtitle=ft.Text("Leading expansion arrow icon"),
+            affinity=ft.TileAffinity.LEADING,
+            initially_expanded=False,
+            collapsed_text_color=ft.colors.BLUE,
+            text_color=ft.colors.BLUE,
+            controls=[
+                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+            ],
+        )
+
+        dp_info = ft.ExpansionTile(
+            title=ft.Text("ExpansionTile 4"),
+            subtitle=ft.Text("Leading expansion arrow icon"),
+            affinity=ft.TileAffinity.LEADING,
+            initially_expanded=False,
+            collapsed_text_color=ft.colors.BLUE,
+            text_color=ft.colors.BLUE,
+            controls=[
+                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+            ],
+        )
+
+        dr_info = ft.ExpansionTile(
+            title=ft.Text("ExpansionTile 4"),
+            subtitle=ft.Text("Leading expansion arrow icon"),
+            affinity=ft.TileAffinity.LEADING,
+            initially_expanded=False,
+            collapsed_text_color=ft.colors.BLUE,
+            text_color=ft.colors.BLUE,
+            controls=[
+                ft.ListTile(title=ft.Text("This is sub-tile number 3")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 4")),
+                ft.ListTile(title=ft.Text("This is sub-tile number 5")),
+            ],
+        )
+    
+        # Добавляем все элементы в Column
         self.controls = [
-                ft.Text("Добавление студента", size=20, weight="bold"),
-                o_info,
-                ld_info,
-                pvk_info,
-                self.back_button
+            ft.Text("Добавление курсанта", size=20, weight="bold"),
+            o_info,
+            ld_info,
+            pvk_info,
+            family_info,
+            dp_info,
+            dr_info,
+            self.back_button
         ]
-        
+
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
         self.page.controls.clear()
