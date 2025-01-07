@@ -258,7 +258,7 @@ class AddStudentPage(ft.Column):
         self.ld_pasport_number = ft.TextField(label="Номер", width= 300)
         self.ld_pasport_date_given = ft.TextField(label="Дата выдачи", width= 300)
         self.ld_pasport_unit_code_given = ft.TextField(label="Код подразделения", width= 300)
-        self.ld_pasport_place_given = ft.TextField(label="Кем выдан", width= 300)
+        self.ld_pasport_place_given = ft.TextField(label="Кем выдан", width= 605)
         self.ld_passport_children = ft.TextField(label="Количество детей", width= 300)
         self.ld_vb_personal_number = ft.TextField(label="Личный номер", width= 300)
         self.ld_vb_series = ft.TextField(label="Серия", width= 300)
@@ -266,7 +266,7 @@ class AddStudentPage(ft.Column):
         self.ld_vb_date_given = ft.TextField(label="Дата выдачи", width= 300)
         self.ld_vb_place_given = ft.TextField(label="Кем выдан", width= 300)
         self.ld_vb_vs_date_of_conscription = ft.TextField(label="Дата призыва", width= 300)
-        self.ld_vb_vs_called_upon = ft.TextField(label="Кем призван", width= 300)
+        self.ld_vb_vs_called_upon = ft.TextField(label="Кем призван", width= 605)
         self.ld_vb_post_post = ft.TextField(label="Должность", width= 300)
         self.ld_vb_post_assigned = ft.TextField(label="Кем назначен", width= 300)
         self.ld_vb_post_date_assigned = ft.TextField(label="Дата назначения", width= 300)
@@ -276,7 +276,7 @@ class AddStudentPage(ft.Column):
         self.ld_vb_rank_date_assigned = ft.TextField(label="Дата присвоения", width= 300)
         self.ld_vb_rank_number_order = ft.TextField(label="Номер приказа", width= 300)
         self.ld_vb_fingerprinting_date = ft.TextField(label="Дата проведения дактилоскопии", width= 300)
-        self.ld_vb_fingerprinting_place = ft.TextField(label="Место проведения дактилоскопии", width= 300)
+        self.ld_vb_fingerprinting_place = ft.TextField(label="Место проведения дактилоскопии", width= 605)
         self.ld_vb_contract_number = ft.TextField(label="Какой по счету", width= 300)
         self.ld_vb_contract_term = ft.TextField(label="Срок контракта", width= 300)
         self.ld_vb_contract_date = ft.TextField(label="Дата заклячения", width= 300)
@@ -289,7 +289,7 @@ class AddStudentPage(ft.Column):
         self.ld_education_series = ft.TextField(label="Серия", width= 300)
         self.ld_education_number = ft.TextField(label="Номер", width= 300)
         self.ld_education_date_given = ft.TextField(label="Дата выдачи", width= 300)
-        self.ld_education_name_given = ft.TextField(label="Образовательная организация", width= 300)
+        self.ld_education_name_given = ft.TextField(label="Образовательная организация", width= 910)
         self.ld_education_city = ft.TextField(label="Город", width= 300)
         self.ld_education_qualification = ft.TextField(label="Квалификация", width= 300)
         self.ld_education_specialization = ft.TextField(label="Специальность", width= 300)
@@ -327,12 +327,36 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_passport_series,
-                            self.ld_pasport_number,
-                            self.ld_pasport_date_given,
-                            self.ld_pasport_unit_code_given,
-                            self.ld_pasport_place_given,
-                            self.ld_passport_children
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_passport_series,
+                                    self.ld_pasport_number,
+                                    self.ld_pasport_date_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_pasport_unit_code_given,
+                                    self.ld_pasport_place_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_passport_children
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -342,27 +366,91 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_vb_personal_number,
-                            self.ld_vb_series,
-                            self.ld_vb_number,
-                            self.ld_vb_date_given,
-                            self.ld_vb_place_given,
-                            self.ld_vb_vs_date_of_conscription,
-                            self.ld_vb_vs_called_upon,
-                            self.ld_vb_post_post,
-                            self.ld_vb_post_assigned,
-                            self.ld_vb_post_date_assigned,
-                            self.ld_vb_post_number_order,
-                            self.ld_vb_rank_rank,
-                            self.ld_vb_rank_assigned,
-                            self.ld_vb_rank_date_assigned,
-                            self.ld_vb_rank_number_order,
-                            self.ld_vb_fingerprinting_date,
-                            self.ld_vb_fingerprinting_place,
-                            self.ld_vb_contract_number,
-                            self.ld_vb_contract_term,
-                            self.ld_vb_contract_date,
-                            self.ld_vb_contract_number_order
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_personal_number,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_series,
+                                    self.ld_vb_number,
+                                    self.ld_vb_date_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_place_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_vs_date_of_conscription,
+                                    self.ld_vb_vs_called_upon,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_post_post,
+                                    self.ld_vb_post_assigned,
+                                    self.ld_vb_post_date_assigned,
+                                    self.ld_vb_post_number_order,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_rank_rank,
+                                    self.ld_vb_rank_assigned,
+                                    self.ld_vb_rank_date_assigned,
+                                    self.ld_vb_rank_number_order, 
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_fingerprinting_date,
+                                    self.ld_vb_fingerprinting_place,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_vb_contract_number,
+                                    self.ld_vb_contract_term,
+                                    self.ld_vb_contract_date,
+                                    self.ld_vb_contract_number_order
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),  
                     ],
                 ),
                 ft.ExpansionTile(
@@ -372,7 +460,15 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_inn
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_inn
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -382,7 +478,15 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_snils
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_snils
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -392,7 +496,15 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_oms
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_oms
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -402,16 +514,56 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_education_tip,
-                            self.ld_education_level,
-                            self.ld_education_series,
-                            self.ld_education_number,
-                            self.ld_education_date_given,
-                            self.ld_education_name_given,
-                            self.ld_education_city,
-                            self.ld_education_qualification,
-                            self.ld_education_specialization,
-                            self.ld_education_form
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_education_tip,
+                                    self.ld_education_level,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_education_series,
+                                    self.ld_education_number,
+                                    self.ld_education_date_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_education_name_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_education_city,
+                                    self.ld_education_form,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_education_qualification,
+                                    self.ld_education_specialization,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -421,12 +573,28 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_drl_series,
-                            self.ld_drl_number,
-                            self.ld_drl_date_given,
-                            self.ld_drl_date_end,
-                            self.ld_drl_unit_code_given,
-                            self.ld_drl_category
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_drl_series,
+                                    self.ld_drl_number,
+                                    self.ld_drl_date_given,   
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_drl_date_end,
+                                    self.ld_drl_unit_code_given,
+                                    self.ld_drl_category   
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -436,13 +604,20 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.ld_ccv_series,
-                            self.ld_ccv_number,
-                            self.ld_ccv_date_given
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.ld_ccv_series,
+                                    self.ld_ccv_number,
+                                    self.ld_ccv_date_given  
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),   
                     ],
                 ),
             ],
-
         )
 
         pvk_info = ft.ExpansionTile(
@@ -453,12 +628,28 @@ class AddStudentPage(ft.Column):
             collapsed_text_color=ft.colors.RED,
             text_color=ft.colors.RED,
             controls=[
-                self.ld_pvk_date_counted,
-                self.ld_pvk_address,
-                self.ld_pvk_type_property,
-                self.ld_pvk_additional_number,
-                self.ld_pvk_messenger_main,
-                self.ld_pvk_messenger_additional
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.ld_pvk_date_counted,
+                            self.ld_pvk_address,
+                            self.ld_pvk_additional_number,  
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10, top=10),
+                ),
+                ft.Container(
+                    content=ft.Row(
+                        controls=[
+                            self.ld_pvk_type_property,
+                            self.ld_pvk_messenger_main,
+                            self.ld_pvk_messenger_additional, 
+                        ],
+                        spacing=5,
+                    ),
+                    margin=ft.margin.only(bottom=10, top=10),
+                ),
             ],
         )
 
@@ -509,10 +700,26 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.if_social_origin,
-                            self.if_family_composition,
-                            self.if_number_of_children,
-                            self.if_dysfunctional_relatives
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.if_social_origin,
+                                    self.if_family_composition,
+                                    self.if_number_of_children,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.if_dysfunctional_relatives
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
                 ft.ExpansionTile(
@@ -522,18 +729,50 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.rd_father_surname,
-                            self.rd_father_name,
-                            self.rd_father_lastname,
-                            self.rd_father_date_of_birth,
-                            self.rd_father_place_of_birth,
-                            self.rd_father_citizenship,
-                            self.rd_father_passport_series,
-                            self.rd_father_passport_number,
-                            self.rd_father_passport_date_given,
-                            self.rd_father_passport_place_given,
-                            self.rd_father_passport_unit_code_given,
-                            self.rd_father_number
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_father_surname,
+                                    self.rd_father_name,
+                                    self.rd_father_lastname,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_father_date_of_birth,
+                                    self.rd_father_place_of_birth,
+                                    self.rd_father_citizenship,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_father_passport_series,
+                                    self.rd_father_passport_number,
+                                    self.rd_father_passport_date_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_father_passport_place_given,
+                                    self.rd_father_passport_unit_code_given,
+                                    self.rd_father_number,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ), 
                     ],
                 ),
                 ft.ExpansionTile(
@@ -543,18 +782,58 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.rd_mother_surname,
-                            self.rd_mother_name,
-                            self.rd_mother_lastname,
-                            self.rd_mother_date_of_birth,
-                            self.rd_mother_place_of_birth,
-                            self.rd_mother_citizenship,
-                            self.rd_mother_passport_series,
-                            self.rd_mother_passport_number,
-                            self.rd_mother_passport_date_given,
-                            self.rd_mother_passport_place_given,
-                            self.rd_mother_passport_unit_code_given,
-                            self.rd_mother_number
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_mother_surname,
+                                    self.rd_mother_name,
+                                    self.rd_mother_lastname,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_mother_date_of_birth,
+                                    self.rd_mother_place_of_birth,
+                                    self.rd_mother_citizenship,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_mother_passport_series,
+                                    self.rd_mother_passport_number,
+                                    self.rd_mother_passport_date_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),  
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_mother_passport_place_given,
+                                    self.rd_mother_passport_unit_code_given,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_mother_number
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),      
                     ],
                 ),
                 ft.ExpansionTile(
@@ -577,6 +856,7 @@ class AddStudentPage(ft.Column):
             ld_info,
             pvk_info,
             family_info,
+            
             self.back_button
         ]
 
