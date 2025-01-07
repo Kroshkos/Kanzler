@@ -171,6 +171,7 @@ class AddStudentPage(ft.Column):
         self.o_residence_place = ft.TextField(label="Место жительства", width=910)
         self.o_phone_number = ft.TextField(label="Номер телефона", width=300)
         self.o_email = ft.TextField(label="Электронная почта", width=300)
+        self.o_photo = ft.TextField(label="Фотография", width=300)
         
         o_info = ft.ExpansionTile(
             title=ft.Text("Общие данные"),
@@ -181,77 +182,82 @@ class AddStudentPage(ft.Column):
             collapsed_text_color=ft.colors.RED,
             text_color=ft.colors.RED,
             controls=[
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_surname,
-                            self.o_name,
-                            self.o_lastname,
-                        ],
-                        spacing=5,
-                    ),
-                    margin=ft.margin.only(bottom=10, top=10),  # Отступ снизу
+                ft.Column(
+                    controls=[
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_surname,
+                                    self.o_name,
+                                    self.o_lastname,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_course,
+                                    self.o_group_name,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_gender,
+                                    self.o_age,
+                                    self.o_date_of_birth,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_place_of_birth,
+                                ],
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_citizenship,
+                                    self.o_nationality,
+                                    self.o_religion,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_marital_status,
+                                    self.o_phone_number,
+                                    self.o_email,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.o_residence_place,
+                                ],
+                            ),
+                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                        ),
+                    ],
                 ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_course,
-                            self.o_group_name,
-                        ],
-                        spacing=5,
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_gender,
-                            self.o_age,
-                            self.o_date_of_birth,
-                        ],
-                        spacing=5,
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_place_of_birth,
-                        ],
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_citizenship,
-                            self.o_nationality,
-                            self.o_religion,
-                        ],
-                        spacing=5,
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_marital_status,
-                            self.o_phone_number,
-                            self.o_email,
-                        ],
-                        spacing=5,
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-                ft.Container(
-                    content=ft.Row(
-                        controls=[
-                            self.o_residence_place,
-                        ],
-                    ),
-                    margin=ft.margin.only(bottom=10),  # Отступ снизу
-                ),
-            ],
+                
+            ]
         )
 
         self.ld_passport_series = ft.TextField(label="Серия", width= 300)
