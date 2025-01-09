@@ -160,6 +160,76 @@ def init_db():
     if not execute_query(test_user_query, fetch=True):
         execute_query("INSERT INTO users (username, password) VALUES (?, ?)", ("1", "1"))
 
+def search_students_by_multiple_params(surname=None, name=None, lastname=None, group_name=None, course=None, age=None, gender=None, birthday=None, birthplace=None, citizenship=None, nationality=None, religion=None, marital_status=None, residence=None, bad_habits=None, health_status=None, interests=None, skills=None):
+    conn = connect_to_db()
+    cursor = conn.cursor()
+    
+    # Базовый запрос
+    query = "SELECT * FROM students WHERE 1=1"
+    params = []
+    
+    # Добавляем условия в зависимости от переданных параметров
+    if surname:
+        query += " AND o_surname = ?"  # Точное совпадение по фамилии
+        params.append(surname)
+    if name:
+        query += " AND o_name = ?"  # Точное совпадение по имени
+        params.append(name)
+    if lastname:
+        query += " AND o_lastname = ?"  # Точное совпадение по отчеству
+        params.append(lastname)
+    if group_name:
+        query += " AND o_group_name = ?"  # Точное совпадение по группе
+        params.append(group_name)
+    if course:
+        query += " AND o_course = ?"  # Точное совпадение по курсу
+        params.append(course)
+    if age:
+        query += " AND o_age = ?"  # Точное совпадение по возрасту
+        params.append(age)
+    if gender:
+        query += " AND o_gender = ?"  # Точное совпадение по полу
+        params.append(gender)
+    if birthday:
+        query += " AND o_date_of_birth = ?"  # Точное совпадение по дате рождения
+        params.append(birthday)
+    if birthplace:
+        query += " AND o_place_of_birth = ?"  # Точное совпадение по месту рождения
+        params.append(birthplace)
+    if citizenship:
+        query += " AND o_citizenship = ?"  # Точное совпадение по гражданству
+        params.append(citizenship)
+    if nationality:
+        query += " AND o_nationality = ?"  # Точное совпадение по национальности
+        params.append(nationality)
+    if religion:
+        query += " AND o_religion = ?"  # Точное совпадение по вероисповеданию
+        params.append(religion)
+    if marital_status:
+        query += " AND o_marital_status = ?"  # Точное совпадение по семейному положению
+        params.append(marital_status)
+    if residence:
+        query += " AND o_occupation_before_military_service = ?"  # Точное совпадение по месту жительства
+        params.append(residence)
+    if bad_habits:
+        query += " AND o_bad_habits = ?"  # Точное совпадение по вредным привычкам
+        params.append(bad_habits)
+    if health_status:
+        query += " AND o_health_status = ?"  # Точное совпадение по состоянию здоровья
+        params.append(health_status)
+    if interests:
+        query += " AND o_interests = ?"  # Точное совпадение по интересам
+        params.append(interests)
+    if skills:
+        query += " AND o_skills = ?"  # Точное совпадение по навыкам
+        params.append(skills)
+    
+    cursor.execute(query, params)
+    result = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return result
+
 # Добавление студента
 def add_student(student_data):
     query = """
