@@ -105,7 +105,7 @@ class KadriWorkPage(ft.Column):
             raise ValueError("Page is null")
         self.page = page
         self.add_student_button = ft.ElevatedButton("Добавить студента", width=300, on_click=self.add_student_click)
-        self.show_students_button = ft.ElevatedButton("Показать студентов", width=300, on_click=self.show_students_click)
+        self.show_students_button = ft.ElevatedButton("Показать студента", width=300, on_click=self.show_students_click)
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         if self.add_student_button is None:
@@ -148,6 +148,7 @@ class AddStudentPage(ft.Column):
         self.expand = True  # Занимаем всё доступное пространство
 
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.save_button = ft.ElevatedButton("Сохранить", on_click=self.save_click)
 
         self.o_surname = ft.TextField(label="Фамилия", width=300)
         self.o_name = ft.TextField(label="Имя", width=300)
@@ -168,10 +169,17 @@ class AddStudentPage(ft.Column):
         self.o_nationality = ft.TextField(label="Национальность", width=300)
         self.o_religion = ft.TextField(label="Вероисповедание", width=300)
         self.o_marital_status = ft.TextField(label="Семейное положение", width=300)
-        self.o_residence_place = ft.TextField(label="Место жительства", width=910)
-        self.o_phone_number = ft.TextField(label="Номер телефона", width=300)
-        self.o_email = ft.TextField(label="Электронная почта", width=300)
+        self.kontact_residential_address = ft.TextField(label="Место жительства", width=910)
+        self.kontact_number = ft.TextField(label="Номер телефона", width=300)
+        self.kontact_email = ft.TextField(label="Электронная почта", width=300)
         self.o_photo = ft.TextField(label="Фотография", width=300)
+        self.o_occupation_before_military_service = ft.TextField(label="Деятельность до военной службы", width=300)
+        self.o_bad_habits = ft.TextField(label="Вредные привычки", width=300)
+        self.o_health_status = ft.TextField(label="Состояние здоровья", width=300)
+        self.o_sports_categories = ft.TextField(label="Виды спорта", width=300)
+        self.o_interests = ft.TextField(label="Интересы", width=300)
+        self.o_skills = ft.TextField(label="Навыки", width=300)
+        self.o_sociometric_indicators = ft.TextField(label="Социометрические показатели", width=300)
         
         o_info = ft.ExpansionTile(
             title=ft.Text("Общие данные"),
@@ -193,7 +201,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -203,7 +211,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -214,7 +222,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -222,7 +230,7 @@ class AddStudentPage(ft.Column):
                                     self.o_place_of_birth,
                                 ],
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -233,31 +241,70 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
                                 controls=[
                                     self.o_marital_status,
-                                    self.o_phone_number,
-                                    self.o_email,
+                                    self.kontact_number,
+                                    self.kontact_email,
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
                                 controls=[
-                                    self.o_residence_place,
+                                    self.kontact_residential_address,
                                 ],
                             ),
-                            margin=ft.margin.only(bottom=10),  # Отступ снизу
+                            margin=ft.margin.only(bottom=10),
+                        ),
+                        ft.ExpansionTile(
+                            title=ft.Text("Дополнительные данные"),
+                            affinity=ft.TileAffinity.LEADING,
+                            initially_expanded=False,
+                            collapsed_text_color=ft.colors.BLUE,
+                            text_color=ft.colors.BLUE,
+                            controls=[
+                                ft.Container(
+                                    content=ft.Row(
+                                        controls=[
+                                            self.o_occupation_before_military_service,
+                                        ],
+                                        spacing=5,
+                                    ),
+                                    margin=ft.margin.only(bottom=10, top=10),
+                                ),
+                                ft.Container(
+                                    content=ft.Row(
+                                        controls=[
+                                            self.o_bad_habits,
+                                            self.o_health_status,
+                                            self.o_sports_categories,
+                                        ],
+                                        spacing=5,
+                                    ),
+                                    margin=ft.margin.only(bottom=10, top=10),
+                                ),
+                                ft.Container(
+                                    content=ft.Row(
+                                        controls=[
+                                            self.o_interests,
+                                            self.o_skills,
+                                            self.o_sociometric_indicators,
+                                        ],
+                                        spacing=5,
+                                    ),
+                                    margin=ft.margin.only(bottom=10, top=10),
+                                ),
+                            ],
                         ),
                     ],
                 ),
-                
-            ]
+            ],
         )
 
         self.ld_passport_series = ft.TextField(label="Серия", width= 300)
@@ -849,12 +896,79 @@ class AddStudentPage(ft.Column):
                     collapsed_text_color=ft.colors.BLUE,
                     text_color=ft.colors.BLUE,
                     controls=[
-                            self.rd_other_info
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.rd_other_info
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
                     ],
                 ),
             ],
         )
-    
+
+        self.da_score_chemistry = ft.TextField(label="Химия", width=200)
+        self.da_score_biology = ft.TextField(label="Биология", width=200)
+        self.da_score_rusian = ft.TextField(label="Русский язык", width=200)
+        self.da_score_fp = ft.TextField(label="Физическая подготовка", width=200)
+        self.da_group_number = ft.TextField(label="Группа ПФО", width=200)
+        self.da_score_diploma = ft.TextField(label="Средний балл диплома", width=200)
+        self.da_additional_education = ft.TextField(label="Дополнительное образование", width=300)
+
+        da_info = ft.ExpansionTile(
+            title=ft.Text("Данные при поступлении"),
+            affinity=ft.TileAffinity.PLATFORM,
+            initially_expanded=False,
+            maintain_state=True,
+            collapsed_text_color=ft.colors.RED,
+            text_color=ft.colors.RED,
+            controls=[
+                ft.ExpansionTile(
+                    title=ft.Text("Баллы при поступлении"),
+                    affinity=ft.TileAffinity.LEADING,
+                    initially_expanded=False,
+                    collapsed_text_color=ft.colors.BLUE,
+                    text_color=ft.colors.BLUE,
+                    controls=[
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.da_score_chemistry,
+                                    self.da_score_biology,
+                                    self.da_score_rusian,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.da_score_fp,
+                                    self.da_group_number,
+                                    self.da_score_diploma,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    self.da_additional_education,
+                                ],
+                                spacing=5,
+                            ),
+                            margin=ft.margin.only(bottom=10, top=10),
+                        ),
+                    ],
+                ),
+            ],
+        )
+
         # Добавляем все элементы в Column
         self.controls = [
             ft.Text("Добавление курсанта", size=20, weight="bold"),
@@ -862,9 +976,145 @@ class AddStudentPage(ft.Column):
             ld_info,
             pvk_info,
             family_info,
-            
+            da_info,
+            self.save_button,
             self.back_button
         ]
+
+    def save_click(self, e):
+        self.da_summary_score = f"{int(self.da_score_chemistry.value) + int(self.da_score_biology.value) + int(self.da_score_rusian.value) + int(self.da_score_fp.value)}"
+        try:
+            # Собираем данные из всех полей
+            student_data = {
+                "o_surname": self.o_surname.value,
+                "o_name": self.o_name.value,
+                "o_lastname": self.o_lastname.value,
+                "o_course": self.o_course.value,
+                "o_group_name": self.o_group_name.value,
+                "o_gender": self.o_gender.value,
+                "o_age": self.o_age.value,
+                "o_date_of_birth": self.o_date_of_birth.value,
+                "o_place_of_birth": self.o_place_of_birth.value,
+                "o_citizenship": self.o_citizenship.value,
+                "o_nationality": self.o_nationality.value,
+                "o_religion": self.o_religion.value,
+                "o_marital_status": self.o_marital_status.value,
+                "o_occupation_before_military_service": self.o_occupation_before_military_service.value,
+                "o_bad_habits": self.o_bad_habits.value,
+                "o_health_status": self.o_health_status.value,
+                "o_sports_categories": self.o_sports_categories.value,
+                "o_interests": self.o_interests.value,
+                "o_skills": self.o_skills.value,
+                "o_sociometric_indicators": self.o_sociometric_indicators.value,
+                "kontact_residential_address": self.kontact_residential_address.value,
+                "kontact_number": self.kontact_number.value,
+                "kontact_email": self.kontact_email.value,
+                "o_photo": self.o_photo.value,
+                "ld_pasport_series": self.ld_passport_series.value,
+                "ld_pasport_number": self.ld_pasport_number.value,
+                "ld_pasport_date_given": self.ld_pasport_date_given.value,
+                "ld_pasport_unit_code_given": self.ld_pasport_unit_code_given.value,
+                "ld_pasport_place_given": self.ld_pasport_place_given.value,
+                "ld_passport_children": self.ld_passport_children.value,
+                "ld_vb_personal_number": self.ld_vb_personal_number.value,
+                "ld_vb_series": self.ld_vb_series.value,
+                "ld_vb_number": self.ld_vb_number.value,
+                "ld_vb_date_given": self.ld_vb_date_given.value,
+                "ld_vb_place_given": self.ld_vb_place_given.value,
+                "ld_vb_vs_date_of_conscription": self.ld_vb_vs_date_of_conscription.value,
+                "ld_vb_vs_called_upon": self.ld_vb_vs_called_upon.value,
+                "ld_vb_post_post": self.ld_vb_post_post.value,
+                "ld_vb_post_assigned": self.ld_vb_post_assigned.value,
+                "ld_vb_post_date_assigned": self.ld_vb_post_date_assigned.value,
+                "ld_vb_post_number_order": self.ld_vb_post_number_order.value,
+                "ld_vb_rank_rank": self.ld_vb_rank_rank.value,
+                "ld_vb_rank_assigned": self.ld_vb_rank_assigned.value,
+                "ld_vb_rank_date_assigned": self.ld_vb_rank_date_assigned.value,
+                "ld_vb_rank_number_order": self.ld_vb_rank_number_order.value,
+                "ld_vb_fingerprinting_date": self.ld_vb_fingerprinting_date.value,
+                "ld_vb_fingerprinting_place": self.ld_vb_fingerprinting_place.value,
+                "ld_vb_contract_number": self.ld_vb_contract_number.value,
+                "ld_vb_contract_term": self.ld_vb_contract_term.value,
+                "ld_vb_contract_date": self.ld_vb_contract_date.value,
+                "ld_vb_contract_number_order": self.ld_vb_contract_number_order.value,
+                "ld_inn": self.ld_inn.value,
+                "ld_snils": self.ld_snils.value,
+                "ld_oms": self.ld_oms.value,
+                "ld_education_tip": self.ld_education_tip.value,
+                "ld_education_level": self.ld_education_level.value,
+                "ld_education_series": self.ld_education_series.value,
+                "ld_education_number": self.ld_education_number.value,
+                "ld_education_date_given": self.ld_education_date_given.value,
+                "ld_education_name_given": self.ld_education_name_given.value,
+                "ld_education_city": self.ld_education_city.value,
+                "ld_education_qualification": self.ld_education_qualification.value,
+                "ld_education_specialization": self.ld_education_specialization.value,
+                "ld_education_form": self.ld_education_form.value,
+                "ld_drl_series": self.ld_drl_series.value,
+                "ld_drl_number": self.ld_drl_number.value,
+                "ld_drl_date_given": self.ld_drl_date_given.value,
+                "ld_drl_date_end": self.ld_drl_date_end.value,
+                "ld_drl_unit_code_given": self.ld_drl_unit_code_given.value,
+                "ld_drl_category": self.ld_drl_category.value,
+                "ld_ccv_series": self.ld_ccv_series.value,
+                "ld_ccv_number": self.ld_ccv_number.value,
+                "ld_ccv_date_given": self.ld_ccv_date_given.value,
+                "ld_pvk_date_counted": self.ld_pvk_date_counted.value,
+                "ld_pvk_address": self.ld_pvk_address.value,
+                "ld_pvk_type_property": self.ld_pvk_type_property.value,
+                "ld_pvk_additional_number": self.ld_pvk_additional_number.value,
+                "ld_pvk_messenger_main": self.ld_pvk_messenger_main.value,
+                "ld_pvk_messenger_additional": self.ld_pvk_messenger_additional.value,
+                "if_social_origin": self.if_social_origin.value,
+                "if_family_composition": self.if_family_composition.value,
+                "if_number_of_children": self.if_number_of_children.value,
+                "if_dysfunctional_relatives": self.if_dysfunctional_relatives.value,
+                "da_score_chemistry": self.da_score_chemistry.value,
+                "da_score_biology": self.da_score_biology.value,
+                "da_score_rusian": self.da_score_rusian.value,
+                "da_score_fp": self.da_score_fp.value,
+                "da_summary_score": self.da_summary_score,
+                "da_group_number": self.da_group_number.value,
+                "da_score_diploma": self.da_score_diploma.value,
+                "da_additional_education": self.da_additional_education.value,
+                "rd_father_surname": self.rd_father_surname.value,
+                "rd_father_name": self.rd_father_name.value,
+                "rd_father_lastname": self.rd_father_lastname.value,
+                "rd_father_date_of_birth": self.rd_father_date_of_birth.value,
+                "rd_father_place_of_birth": self.rd_father_place_of_birth.value,
+                "rd_father_citizenship": self.rd_father_citizenship.value,
+                "rd_father_passport_series": self.rd_father_passport_series.value,
+                "rd_father_passport_number": self.rd_father_passport_number.value,
+                "rd_father_passport_date_given": self.rd_father_passport_date_given.value,
+                "rd_father_passport_place_given": self.rd_father_passport_place_given.value,
+                "rd_father_passport_unit_code_given": self.rd_father_passport_unit_code_given.value,
+                "rd_father_number": self.rd_father_number.value,
+                "rd_mother_surname": self.rd_mother_surname.value,
+                "rd_mother_name": self.rd_mother_name.value,
+                "rd_mother_lastname": self.rd_mother_lastname.value,
+                "rd_mother_date_of_birth": self.rd_mother_date_of_birth.value,                
+                "rd_mother_place_of_birth": self.rd_mother_place_of_birth.value,
+                "rd_mother_citizenship": self.rd_mother_citizenship.value,
+                "rd_mother_passport_series": self.rd_mother_passport_series.value,
+                "rd_mother_passport_number": self.rd_mother_passport_number.value,
+                "rd_mother_passport_date_given": self.rd_mother_passport_date_given.value,
+                "rd_mother_passport_place_given": self.rd_mother_passport_place_given.value,
+                "rd_mother_passport_unit_code_given": self.rd_mother_passport_unit_code_given.value,
+                "rd_mother_number": self.rd_mother_number.value,
+                "rd_other_info": self.rd_other_info.value,
+            }
+
+            # Вызов функцию добавления студента в базу данных(обновить)
+            add_student(student_data)
+
+            # Очищаем страницу (готово)
+            self.page.controls.clear()
+            self.page.update()
+
+        except Exception as ex:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
+            self.page.snack_bar.open = True
+            self.page.update()
 
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
