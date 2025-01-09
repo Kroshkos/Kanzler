@@ -47,12 +47,12 @@ def init_db():
         o_sociometric_indicators TEXT,
         kontact_residential_address TEXT,
         kontact_number TEXT,
-        kontact_email TEXT
-        ld_pasport_series INTEGER,
-        ld_pasport_number INTEGER,
-        ld_pasport_date_given TEXT,
-        ld_pasport_unit_code_given TEXT,
-        ld_pasport_place_given TEXT,
+        kontact_email TEXT,
+        ld_passport_series INTEGER,
+        ld_passport_number INTEGER,
+        ld_passport_date_given TEXT,
+        ld_passport_unit_code_given TEXT,
+        ld_passport_place_given TEXT,
         ld_passport_children TEXT,
         ld_vb_personal_number TEXT,
         ld_vb_series TEXT,
@@ -187,11 +187,11 @@ def add_student(student_data):
         kontact_residential_address,
         kontact_number, 
         kontact_email, 
-        ld_pasport_series, 
-        ld_pasport_number, 
-        ld_pasport_date_given,
-        ld_pasport_unit_code_given, 
-        ld_pasport_place_given, 
+        ld_passport_series, 
+        ld_passport_number, 
+        ld_passport_date_given,
+        ld_passport_unit_code_given, 
+        ld_passport_place_given, 
         ld_passport_children, 
         ld_vb_personal_number,
         ld_vb_series, 
@@ -278,7 +278,7 @@ def add_student(student_data):
         rd_mother_passport_place_given, 
         rd_mother_passport_unit_code_given, 
         rd_mother_number, 
-        rd_other_info,
+        rd_other_info
     ) VALUES (
          ?, 
          ?, 
@@ -319,7 +319,6 @@ def add_student(student_data):
          ?, 
          ?, 
          ?, 
-         ?,
          ?, 
          ?, 
          ?, 
@@ -359,7 +358,6 @@ def add_student(student_data):
          ?, 
          ?, 
          ?, 
-         ?,
          ?, 
          ?, 
          ?, 
@@ -394,8 +392,10 @@ def add_student(student_data):
          ?, 
          ?, 
          ?, 
-         ?,
-         );
+         ?, 
+         ?, 
+         ?
+    );
     """
     params = (
         student_data["o_surname"],
@@ -421,11 +421,11 @@ def add_student(student_data):
         student_data["kontact_residential_address"], 
         student_data["kontact_number"],
         student_data["kontact_email"], 
-        student_data["ld_pasport_series"], 
-        student_data["ld_pasport_number"],
-        student_data["ld_pasport_date_given"], 
-        student_data["ld_pasport_unit_code_given"],
-        student_data["ld_pasport_place_given"], 
+        student_data["ld_passport_series"], 
+        student_data["ld_passport_number"],
+        student_data["ld_passport_date_given"], 
+        student_data["ld_passport_unit_code_given"],
+        student_data["ld_passport_place_given"], 
         student_data["ld_passport_children"], 
         student_data["ld_vb_personal_number"],
         student_data["ld_vb_series"], 
@@ -513,7 +513,7 @@ def add_student(student_data):
         student_data["rd_mother_passport_place_given"], 
         student_data["rd_mother_passport_unit_code_given"], 
         student_data["rd_mother_number"],
-        student_data["rd_other_info"],
+        student_data["rd_other_info"]
     )
     execute_query(query, params)
 
