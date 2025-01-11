@@ -1,4 +1,5 @@
 import flet as ft
+from datetime import datetime, timedelta
 from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part
 
 # Страница входа
@@ -78,6 +79,7 @@ class KantslerApp(ft.Column):
             self.kadri_button,
             self.studi_button,
             self.vpr_button,
+            self.premia_button,
             ft.Divider()
         ]
 
@@ -1547,19 +1549,28 @@ class PenaltyWorkPage(ft.Column):
             self.page.update()
             return
 
-        date = self.date_field.value
+        date_str = self.date_field.value
         penalty_type = self.penalty_type_field.value
         issued_by = self.issued_by_field.value
         reason = self.reason_field.value
 
-        if not date or not penalty_type or not issued_by or not reason:
+        if not date_str or not penalty_type or not issued_by or not reason:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
             self.page.snack_bar.open = True
             self.page.update()
             return
 
+        # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
+        try:
+            date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
         # Добавляем взыскание в базу данных
-        add_penalty(self.selected_student_id, date, penalty_type, issued_by, reason)
+        add_penalty(self.selected_student_id, date_obj, penalty_type, issued_by, reason)
 
         # Обновляем таблицу с взысканиями
         self.update_penalties_table(self.selected_student_id)
@@ -1581,10 +1592,12 @@ class PenaltyWorkPage(ft.Column):
         # Очищаем таблицу и добавляем взыскания
         self.penalties_table.rows = []
         for penalty in penalties:
+            # Преобразуем дату из ГГГГ-ММ-ДД в ДД.ММ.ГГГГ для отображения
+            date_display = datetime.strptime(penalty[0], "%Y-%m-%d").strftime("%d.%m.%Y")
             self.penalties_table.rows.append(
                 ft.DataRow(
                     cells=[
-                        ft.DataCell(ft.Text(penalty[0])),  # Дата
+                        ft.DataCell(ft.Text(date_display)),  # Дата
                         ft.DataCell(ft.Text(penalty[1])),  # Тип взыскания
                         ft.DataCell(ft.Text(penalty[2])),  # От кого
                         ft.DataCell(ft.Text(penalty[3])),  # За что
@@ -1716,12 +1729,21 @@ class PositionChangePage(ft.Column):
             return
 
         position = self.position_field.value
-        date = self.date_field.value
+        date_str = self.date_field.value
         assigned_by = self.assigned_by_field.value
         order_number = self.order_number_field.value
 
-        if not position or not date or not assigned_by or not order_number:
+        if not position or not date_str or not assigned_by or not order_number:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
+        try:
+            date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self.page.snack_bar.open = True
             self.page.update()
             return
@@ -1731,7 +1753,7 @@ class PositionChangePage(ft.Column):
         INSERT INTO position_history (student_id, position, date, assigned_by, order_number)
         VALUES (?, ?, ?, ?, ?)
         """
-        execute_query(query, (self.selected_student_id, position, date, assigned_by, order_number))
+        execute_query(query, (self.selected_student_id, position, date_obj, assigned_by, order_number))
 
         # Обновляем таблицу с историей изменений должностей
         self.update_position_history_table(self.selected_student_id)
@@ -1754,10 +1776,12 @@ class PositionChangePage(ft.Column):
         # Очищаем таблицу и добавляем записи
         self.position_history_table.rows = []
         for record in history:
+            # Преобразуем дату из ГГГГ-ММ-ДД в ДД.ММ.ГГГГ для отображения
+            date_display = datetime.strptime(record[0], "%Y-%m-%d").strftime("%d.%m.%Y")
             self.position_history_table.rows.append(
                 ft.DataRow(
                     cells=[
-                        ft.DataCell(ft.Text(record[0])),  # Дата
+                        ft.DataCell(ft.Text(date_display)),  # Дата
                         ft.DataCell(ft.Text(record[1])),  # Должность
                         ft.DataCell(ft.Text(record[2])),  # Кем присвоено
                         ft.DataCell(ft.Text(record[3])),  # Номер приказа
@@ -1770,23 +1794,6 @@ class PositionChangePage(ft.Column):
     def back_click(self, e):
         self.page.controls.clear()
         self.page.add(VprWorkPage(self.page))
-        self.page.update()
-
-class PremiaWorkPage(ft.Column):
-    def __init__(self, page):
-        super().__init__()
-        self.page = page            
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-
-        self.controls = [
-            ft.Text("Премия", size=20, weight="bold"),
-            self.back_button
-        ]
-
-    # Обработчик нажатия кнопки "Назад"
-    def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(KantslerApp(self.page))
         self.page.update()
 
 class SessionResultsPage(ft.Column):
@@ -1812,7 +1819,6 @@ class SessionResultsPage(ft.Column):
         )
         self.show_students_button = ft.ElevatedButton("Показать студентов", on_click=self.show_students_click)
 
-        # Таблица для отображения студентов и ввода результатов
         self.students_table = ft.DataTable(
             columns=[
                 ft.DataColumn(ft.Text("№")),
@@ -1820,7 +1826,8 @@ class SessionResultsPage(ft.Column):
                 ft.DataColumn(ft.Text("Присутствие")),
                 ft.DataColumn(ft.Text("Оценка")),
             ],
-            rows=[]
+            rows=[],
+            data_row_min_height=55
         )
 
         # Кнопка для сохранения результатов
@@ -1833,7 +1840,7 @@ class SessionResultsPage(ft.Column):
             self.subject_field,
             self.date_field,
             self.statement_number_field,
-            self.semester_field,  # Добавляем поле для семестра
+            self.semester_field,
             self.show_students_button,
             ft.Divider(),
             self.students_table,
@@ -1861,38 +1868,30 @@ class SessionResultsPage(ft.Column):
         # Очищаем таблицу и добавляем студентов
         self.students_table.rows = []
         for i, student in enumerate(students):
+            attendance_dropdown = ft.Dropdown(
+                options=[
+                    ft.dropdown.Option("Присутствовал"),
+                    ft.dropdown.Option("Отсутствовал")
+                ],
+                value="Присутствовал"
+            )
+            grade_dropdown = ft.Dropdown(
+                options=[
+                    ft.dropdown.Option("5"),
+                    ft.dropdown.Option("4"),
+                    ft.dropdown.Option("3"),
+                    ft.dropdown.Option("2"),
+                    ft.dropdown.Option("неявка")
+                ],
+                value="5"
+            )
             self.students_table.rows.append(
                 ft.DataRow(
                     cells=[
                         ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
                         ft.DataCell(ft.Text(f"{student[1]} {student[2]} {student[3]}")),  # ФИО
-                        ft.DataCell(
-                            ft.Container(
-                                content=ft.Dropdown(
-                                    options=[
-                                        ft.dropdown.Option("Присутствовал"),
-                                        ft.dropdown.Option("Отсутствовал")
-                                    ],
-                                    value="Присутствовал"
-                                ),
-                                width=200
-                            )
-                        ),
-                        ft.DataCell(
-                            ft.Container(
-                                content=ft.Dropdown(
-                                    options=[
-                                        ft.dropdown.Option("5"),
-                                        ft.dropdown.Option("4"),
-                                        ft.dropdown.Option("3"),
-                                        ft.dropdown.Option("2"),
-                                        ft.dropdown.Option("неявка")
-                                    ],
-                                    value="5"
-                                ),
-                                width=150
-                            )
-                        )
+                        ft.DataCell(ft.Container(attendance_dropdown, width=150)),  # Присутствие
+                        ft.DataCell(ft.Container(grade_dropdown, width=100)),  # Оценка
                     ]
                 )
             )
@@ -1902,12 +1901,21 @@ class SessionResultsPage(ft.Column):
     def save_results_click(self, e):
         group_name = self.group_dropdown.value
         subject = self.subject_field.value
-        date = self.date_field.value
+        date_str = self.date_field.value
         statement_number = self.statement_number_field.value
         semester = self.semester_field.value
 
-        if not group_name or not subject or not date or not statement_number or not semester:
+        if not group_name or not subject or not date_str or not statement_number or not semester:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
+        try:
+            date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self.page.snack_bar.open = True
             self.page.update()
             return
@@ -1915,8 +1923,11 @@ class SessionResultsPage(ft.Column):
         # Сохраняем результаты для каждого студента
         for row in self.students_table.rows:
             student_name = row.cells[1].content.value  # Получаем ФИО студента
-            attendance = row.cells[2].content.value  # Присутствие
-            grade = row.cells[3].content.value  # Оценка
+            attendance_dropdown = row.cells[2].content  # Получаем Dropdown для присутствия
+            grade_dropdown = row.cells[3].content  # Получаем Dropdown для оценки
+
+            attendance = attendance_dropdown.value  # Присутствие
+            grade = grade_dropdown.value  # Оценка
 
             # Получаем ID студента по ФИО
             query = "SELECT id FROM students WHERE o_surname || ' ' || o_name || ' ' || o_lastname = ?"
@@ -1928,10 +1939,165 @@ class SessionResultsPage(ft.Column):
                 INSERT INTO session_results (group_name, subject, date, statement_number, student_id, attendance, grade, semester)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """
-                execute_query(query, (group_name, subject, date, statement_number, student_id, attendance, grade, semester))
+                execute_query(query, (group_name, subject, date_obj, statement_number, student_id, attendance, grade, semester))
 
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self.page.snack_bar.open = True
+        self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+class PremiaWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Поля для выбора курса, дат и семестра
+        self.course_dropdown = ft.Dropdown(
+            label="Выберите курс",
+            options=[ft.dropdown.Option(str(i)) for i in range(1, 6)],  # Предположим, что курсов 5
+            width=300
+        )
+        self.start_date_field = ft.TextField(label="Дата начала (ДД.ММ.ГГГГ)", width=300)
+        self.end_date_field = ft.TextField(label="Дата окончания (ДД.ММ.ГГГГ)", width=300)
+        self.semester_dropdown = ft.Dropdown(
+            label="Выберите семестр",
+            options=[ft.dropdown.Option(str(i)) for i in range(1, 13)],  # Предположим, что семестров 12
+            width=300
+        )
+        self.show_results_button = ft.ElevatedButton("Показать результаты", on_click=self.show_results_click)
+
+        # Таблица для отображения результатов
+        self.results_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("№")),
+                ft.DataColumn(ft.Text("Воинское звание")),
+                ft.DataColumn(ft.Text("ФИО")),
+                ft.DataColumn(ft.Text("Личный номер")),
+                ft.DataColumn(ft.Text("Должность")),
+                ft.DataColumn(ft.Text("Наличие взыскания")),
+                ft.DataColumn(ft.Text("Результат сессии")),
+                ft.DataColumn(ft.Text("Размер премии")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка для возврата на главную страницу
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Премии", size=20, weight="bold"),
+            self.course_dropdown,
+            self.start_date_field,
+            self.end_date_field,
+            self.semester_dropdown,
+            self.show_results_button,
+            ft.Divider(),
+            self.results_table,
+            self.back_button
+        ]
+
+    def show_results_click(self, e):
+        course = self.course_dropdown.value
+        start_date_str = self.start_date_field.value
+        end_date_str = self.end_date_field.value
+        semester = self.semester_dropdown.value
+
+        if not course or not start_date_str or not end_date_str or not semester:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Преобразуем даты из DD.MM.YYYY в YYYY-MM-DD
+        try:
+            start_date = datetime.strptime(start_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+            end_date = datetime.strptime(end_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Получаем список студентов выбранного курса
+        query = "SELECT id, o_surname, o_name, o_lastname, ld_vb_personal_number, ld_vb_rank_rank, ld_vb_post_post FROM students WHERE o_course = ?"
+        students = execute_query(query, (course,), fetch=True)
+
+        # Очищаем таблицу и добавляем студентов
+        self.results_table.rows = []
+        for i, student in enumerate(students):
+            student_id = student[0]
+            full_name = f"{student[1]} {student[2]} {student[3]}"
+            personal_number = student[4]
+            rank = student[5]
+            position = student[6]
+
+            # Получаем взыскания для студента за выбранный период
+            penalties_query = """
+            SELECT date, penalty_type, issued_by 
+            FROM penalties 
+            WHERE student_id = ? 
+            AND date BETWEEN ? AND ?
+            AND penalty_type = 'Выговор'
+            """
+            penalties = execute_query(penalties_query, (student_id, start_date, end_date), fetch=True)
+
+            # Формируем текст с выговорами
+            penalty_text = ", ".join([f"Выговор от {datetime.strptime(p[0], '%Y-%m-%d').strftime('%d.%m.%Y')} {p[2]}" for p in penalties]) if penalties else "Нет"
+
+            # Получаем результаты сессии для выбранного семестра
+            session_query = "SELECT grade FROM session_results WHERE student_id = ? AND semester = ?"
+            session_results = execute_query(session_query, (student_id, semester), fetch=True)
+            grades = [result[0] for result in session_results]
+            min_grade = min(grades) if grades else None
+
+            # Определяем результат сессии
+            if min_grade == "2":
+                session_result = "неудовлетворительно"
+            elif min_grade == "3":
+                session_result = "удовлетворительно"
+            elif min_grade == "4":
+                session_result = "хорошо"
+            elif min_grade == "5":
+                session_result = "отлично"
+            else:
+                session_result = "нет данных"
+
+            # Определяем размер премии
+            if session_result == "неудовлетворительно" or penalties:
+                premia_size = 1
+            elif session_result == "удовлетворительно":
+                premia_size = 5
+            elif session_result == "хорошо":
+                premia_size = 15
+            elif session_result == "отлично":
+                premia_size = 25
+            elif position not in ["курсант", "слушатель"] and min_grade in ["3", "4", "5"]:
+                premia_size = 25
+            else:
+                premia_size = 0
+
+            # Добавляем строку в таблицу
+            self.results_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
+                        ft.DataCell(ft.Text(rank)),  # Воинское звание
+                        ft.DataCell(ft.Text(full_name)),  # ФИО
+                        ft.DataCell(ft.Text(personal_number)),  # Личный номер
+                        ft.DataCell(ft.Text(position)),  # Должность
+                        ft.DataCell(ft.Text(penalty_text)),  # Наличие взыскания
+                        ft.DataCell(ft.Text(session_result)),  # Результат сессии
+                        ft.DataCell(ft.Text(str(premia_size))),  # Размер премии
+                    ]
+                )
+            )
+
         self.page.update()
 
     def back_click(self, e):
