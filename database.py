@@ -155,6 +155,22 @@ def init_db():
     """
     execute_query(query_users)
 
+    # Создание таблицы session_results
+    query_session_results = """
+    CREATE TABLE IF NOT EXISTS session_results (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_name TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        date TEXT NOT NULL,
+        statement_number TEXT NOT NULL,
+        student_id INTEGER NOT NULL,
+        attendance TEXT NOT NULL,
+        grade TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_session_results)
+
     # Добавление тестового пользователя (если его нет)
     test_user_query = "SELECT * FROM users WHERE username = '1'"
     if not execute_query(test_user_query, fetch=True):
@@ -587,12 +603,11 @@ def add_student(student_data):
     )
     execute_query(query, params)
 
-# Получение списка студентов
-def get_students():
-    query = "SELECT * FROM students"
-    return execute_query(query, fetch=True)
-
 # Проверка пользователя
 def check_user(username, password):
     query = "SELECT * FROM users WHERE username = ? AND password = ?"
     return execute_query(query, (username, password), fetch=True)
+
+def get_students():
+    query = "SELECT id, o_surname, o_name, o_lastname, o_course, o_group_name FROM students"
+    return execute_query(query, fetch=True)

@@ -63,6 +63,7 @@ class KantslerApp(ft.Column):
         self.kadri_button = ft.ElevatedButton("Кадровая работа", width=300, on_click=self.kadri_work_click)
         self.studi_button = ft.ElevatedButton("Учебная работа", width=300, on_click=self.studi_work_click)
         self.vpr_button = ft.ElevatedButton("Военно-политическая работа", width=300, on_click=self.vpr_click)
+        self.premia_button = ft.ElevatedButton("Премии", width=300, on_click=self.premia_click)
 
         if self.kadri_button is None:
             raise ValueError("Kadri button is null")
@@ -96,13 +97,19 @@ class KantslerApp(ft.Column):
     # Обработчик нажатия кнопки "Учебная работа"
     def studi_work_click(self, e):
         self.page.controls.clear()
-        self.page.add(StudiWorkPage(self.page))
+        self.page.add(SessionResultsPage(self.page))
         self.page.update()
 
     # Обработчик нажатия кнопки "Военно-политическая работа"
     def vpr_click(self, e):
         self.page.controls.clear()
         self.page.add(VprWorkPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Премии"
+    def premia_click(self, e):
+        self.page.controls.clear()        
+        self.page.add(PremiaWorkPage(self.page))
         self.page.update()
 
 # Страница "Кадровая работа"
@@ -1401,3 +1408,162 @@ class VprWorkPage(ft.Column):
         self.page.add(KantslerApp(self.page))
         self.page.update()
 
+class PremiaWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page            
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Премия", size=20, weight="bold"),
+            self.back_button
+        ]
+
+    # Обработчик нажатия кнопки "Назад"
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+class SessionResultsPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Поля для выбора группы, предмета, даты и номера ведомости
+        self.group_dropdown = ft.Dropdown(
+            label="Выберите группу",
+            options=[ft.dropdown.Option(group) for group in self.get_unique_groups()],
+            width=300
+        )
+        self.subject_field = ft.TextField(label="Предмет", width=300)
+        self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
+        self.statement_number_field = ft.TextField(label="Номер ведомости", width=300)
+        self.show_students_button = ft.ElevatedButton("Показать студентов", on_click=self.show_students_click)
+
+        # Таблица для отображения студентов и ввода результатов
+        self.students_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("№")),
+                ft.DataColumn(ft.Text("ФИО")),
+                ft.DataColumn(ft.Text("Присутствие")),
+                ft.DataColumn(ft.Text("Оценка")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка для сохранения результатов
+        self.save_button = ft.ElevatedButton("Сохранить", on_click=self.save_results_click)
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Результаты сессии", size=20, weight="bold"),
+            self.group_dropdown,
+            self.subject_field,
+            self.date_field,
+            self.statement_number_field,
+            self.show_students_button,
+            ft.Divider(),
+            self.students_table,
+            ft.Row([self.save_button, self.back_button])
+        ]
+
+    def get_unique_groups(self):
+        # Получаем уникальные группы из базы данных
+        query = "SELECT DISTINCT o_group_name FROM students"
+        groups = execute_query(query, fetch=True)
+        return [group[0] for group in groups]
+
+    def show_students_click(self, e):
+        group_name = self.group_dropdown.value
+        if not group_name:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Получаем список студентов выбранной группы
+        query = "SELECT id, o_surname, o_name, o_lastname FROM students WHERE o_group_name = ?"
+        students = execute_query(query, (group_name,), fetch=True)
+
+        # Очищаем таблицу и добавляем студентов
+        self.students_table.rows = []
+        for i, student in enumerate(students):
+            self.students_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
+                        ft.DataCell(ft.Text(f"{student[1]} {student[2]} {student[3]}")),  # ФИО
+                        ft.DataCell(
+                            ft.Container(
+                                content=ft.Dropdown(
+                                    options=[
+                                        ft.dropdown.Option("Присутствовал"),
+                                        ft.dropdown.Option("Отсутствовал")
+                                    ],
+                                    value="Присутствовал"
+                                ),
+                                width=200
+                            )
+                        ),
+                        ft.DataCell(
+                            ft.Container(
+                                content=ft.Dropdown(
+                                    options=[
+                                        ft.dropdown.Option("5"),
+                                        ft.dropdown.Option("4"),
+                                        ft.dropdown.Option("3"),
+                                        ft.dropdown.Option("2"),
+                                        ft.dropdown.Option("неявка")
+                                    ],
+                                    value="5"
+                                ),
+                                width=150
+                            )
+                        )
+                    ]
+                )
+            )
+
+        self.page.update()
+
+    def save_results_click(self, e):
+        group_name = self.group_dropdown.value
+        subject = self.subject_field.value
+        date = self.date_field.value
+        statement_number = self.statement_number_field.value
+
+        if not group_name or not subject or not date or not statement_number:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Сохраняем результаты для каждого студента
+        for row in self.students_table.rows:
+            student_name = row.cells[1].content.value  # Получаем ФИО студента
+            attendance = row.cells[2].content.value  # Присутствие
+            grade = row.cells[3].content.value  # Оценка
+
+            # Получаем ID студента по ФИО
+            query = "SELECT id FROM students WHERE o_surname || ' ' || o_name || ' ' || o_lastname = ?"
+            student_id = execute_query(query, (student_name,), fetch=True)
+            if student_id:
+                student_id = student_id[0][0]
+
+                query = """
+                INSERT INTO session_results (group_name, subject, date, statement_number, student_id, attendance, grade)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """
+                execute_query(query, (group_name, subject, date, statement_number, student_id, attendance, grade))
+
+        self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
+        self.page.snack_bar.open = True
+        self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
