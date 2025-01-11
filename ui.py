@@ -1,5 +1,5 @@
 import flet as ft
-from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params
+from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part
 
 # Страница входа
 class LoginPage(ft.Column):
@@ -1390,22 +1390,386 @@ class StudiWorkPage(ft.Column):
         self.page.add(KantslerApp(self.page))
         self.page.update()
 
-# Страница "Военно-политическая работа"
 class VprWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page            
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Кнопка для добавления взыскания
+        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.penalty_click)
+
+        # Кнопка для перехода на страницу изменения должности
+        self.change_position_button = ft.ElevatedButton("Изменить должность", on_click=self.go_to_position_change_page)
+
+        # Кнопка для возврата на главную страницу
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Военно-политическая работа", size=20, weight="bold"),
+            self.add_penalty_button,
+            self.change_position_button,
             self.back_button
         ]
+    
+    # Обработчик нажатия кнопки "Добавить взыскание"
+    def penalty_click(self, e):
+        self.page.controls.clear()
+        self.page.add(PenaltyWorkPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Изменить должность"
+    def go_to_position_change_page(self, e):
+        self.page.controls.clear()
+        self.page.add(PositionChangePage(self.page))
+        self.page.update()
 
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
         self.page.controls.clear()
         self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+# Страница "Военно-политическая работа"
+class PenaltyWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Поле для ввода ФИО студента с автодополнением
+        self.student_search_field = ft.TextField(
+            label="Введите ФИО студента",
+            width=300,
+            on_change=self.update_student_dropdown
+        )
+
+        # Выпадающий список для отображения найденных студентов
+        self.student_dropdown = ft.Dropdown(
+            width=300,
+            options=[],  # Начально пустой список
+            visible=False,  # Скрыт по умолчанию
+            on_change=self.select_student
+        )
+
+        # Поля для ввода данных о взыскании
+        self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
+        self.penalty_type_field = ft.TextField(label="Тип взыскания", width=300)
+        self.issued_by_field = ft.TextField(label="От кого", width=300)
+        self.reason_field = ft.TextField(label="За что", width=300)
+
+        # Кнопка для добавления взыскания
+        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.add_penalty_click)
+
+        # Таблица для отображения взысканий
+        self.penalties_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("Дата")),
+                ft.DataColumn(ft.Text("Тип взыскания")),
+                ft.DataColumn(ft.Text("От кого")),
+                ft.DataColumn(ft.Text("За что")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка для возврата на главную страницу
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Военно-политическая работа", size=20, weight="bold"),
+            self.student_search_field,
+            self.student_dropdown,
+            self.date_field,
+            self.penalty_type_field,
+            self.issued_by_field,
+            self.reason_field,
+            self.add_penalty_button,
+            ft.Divider(),
+            self.penalties_table,
+            self.back_button
+        ]
+
+        # Переменная для хранения выбранного студента
+        self.selected_student_id = None
+
+    def update_student_dropdown(self, e):
+        search_text = self.student_search_field.value.strip()
+        if search_text:
+            # Ищем студентов по части ФИО
+            students = search_students_by_name_part(search_text)
+            if students:
+                # Обновляем опции выпадающего списка
+                self.student_dropdown.options = [
+                    ft.dropdown.Option(
+                        text=f"{student[1]} {student[2]} {student[3]}",
+                        key=str(student[0])  # Используем ID студента как ключ
+                    )
+                    for student in students
+                ]
+                self.student_dropdown.visible = True  # Показываем выпадающий список
+            else:
+                self.student_dropdown.options = []
+                self.student_dropdown.visible = False  # Скрываем выпадающий список, если нет результатов
+        else:
+            # Если поле поиска пустое, очищаем список и скрываем его
+            self.student_dropdown.options = []
+            self.student_dropdown.visible = False
+
+        self.page.update()
+
+    def select_student(self, e):
+        # Получаем выбранного студента из выпадающего списка
+        selected_student_key = self.student_dropdown.value
+        if selected_student_key:
+            self.selected_student_id = int(selected_student_key)
+            # Обновляем поле ввода текстом выбранного студента
+            selected_student_text = next(
+                option.text for option in self.student_dropdown.options
+                if option.key == selected_student_key
+            )
+            self.student_search_field.value = selected_student_text
+            self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
+
+            # Обновляем таблицу с взысканиями для выбранного студента
+            self.update_penalties_table(self.selected_student_id)
+
+            # Показываем сообщение о выборе студента
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран студент: {selected_student_text}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def add_penalty_click(self, e):
+        if not self.selected_student_id:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите студента"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        date = self.date_field.value
+        penalty_type = self.penalty_type_field.value
+        issued_by = self.issued_by_field.value
+        reason = self.reason_field.value
+
+        if not date or not penalty_type or not issued_by or not reason:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Добавляем взыскание в базу данных
+        add_penalty(self.selected_student_id, date, penalty_type, issued_by, reason)
+
+        # Обновляем таблицу с взысканиями
+        self.update_penalties_table(self.selected_student_id)
+
+        # Очищаем поля ввода
+        self.date_field.value = ""
+        self.penalty_type_field.value = ""
+        self.issued_by_field.value = ""
+        self.reason_field.value = ""
+
+        self.page.snack_bar = ft.SnackBar(content=ft.Text("Взыскание успешно добавлено"))
+        self.page.snack_bar.open = True
+        self.page.update()
+
+    def update_penalties_table(self, student_id):
+        # Получаем взыскания для студента
+        penalties = get_penalties_by_student(student_id)
+
+        # Очищаем таблицу и добавляем взыскания
+        self.penalties_table.rows = []
+        for penalty in penalties:
+            self.penalties_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(penalty[0])),  # Дата
+                        ft.DataCell(ft.Text(penalty[1])),  # Тип взыскания
+                        ft.DataCell(ft.Text(penalty[2])),  # От кого
+                        ft.DataCell(ft.Text(penalty[3])),  # За что
+                    ]
+                )
+            )
+
+        self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(VprWorkPage(self.page))
+        self.page.update()
+
+# Страница "Изменение должности"
+class PositionChangePage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Поле для ввода ФИО студента с автодополнением
+        self.student_search_field = ft.TextField(
+            label="Введите ФИО студента",
+            width=300,
+            on_change=self.update_student_dropdown
+        )
+
+        # Выпадающий список для отображения найденных студентов
+        self.student_dropdown = ft.Dropdown(
+            width=300,
+            options=[],  # Начально пустой список
+            visible=False,  # Скрыт по умолчанию
+            on_change=self.select_student
+        )
+
+        # Поля для ввода данных о должности
+        self.position_field = ft.TextField(label="Должность", width=300)
+        self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
+        self.assigned_by_field = ft.TextField(label="Кем присвоено", width=300)
+        self.order_number_field = ft.TextField(label="Номер приказа", width=300)
+
+        # Кнопка для изменения должности
+        self.change_position_button = ft.ElevatedButton("Изменить должность", on_click=self.change_position_click)
+
+        # Таблица для отображения истории изменений должностей
+        self.position_history_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("Дата")),
+                ft.DataColumn(ft.Text("Должность")),
+                ft.DataColumn(ft.Text("Кем присвоено")),
+                ft.DataColumn(ft.Text("Номер приказа")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка для возврата на главную страницу
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Изменение должности", size=20, weight="bold"),
+            self.student_search_field,
+            self.student_dropdown,
+            self.position_field,
+            self.date_field,
+            self.assigned_by_field,
+            self.order_number_field,
+            self.change_position_button,
+            ft.Divider(),
+            self.position_history_table,
+            self.back_button
+        ]
+
+        # Переменная для хранения выбранного студента
+        self.selected_student_id = None
+
+    def update_student_dropdown(self, e):
+        search_text = self.student_search_field.value.strip()
+        if search_text:
+            # Ищем студентов по части ФИО
+            students = search_students_by_name_part(search_text)
+            if students:
+                # Обновляем опции выпадающего списка
+                self.student_dropdown.options = [
+                    ft.dropdown.Option(
+                        text=f"{student[1]} {student[2]} {student[3]}",
+                        key=str(student[0])  # Используем ID студента как ключ
+                    )
+                    for student in students
+                ]
+                self.student_dropdown.visible = True  # Показываем выпадающий список
+            else:
+                self.student_dropdown.options = []
+                self.student_dropdown.visible = False  # Скрываем выпадающий список, если нет результатов
+        else:
+            # Если поле поиска пустое, очищаем список и скрываем его
+            self.student_dropdown.options = []
+            self.student_dropdown.visible = False
+
+        self.page.update()
+
+    def select_student(self, e):
+        # Получаем выбранного студента из выпадающего списка
+        selected_student_key = self.student_dropdown.value
+        if selected_student_key:
+            self.selected_student_id = int(selected_student_key)
+            # Обновляем поле ввода текстом выбранного студента
+            selected_student_text = next(
+                option.text for option in self.student_dropdown.options
+                if option.key == selected_student_key
+            )
+            self.student_search_field.value = selected_student_text
+            self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
+
+            # Обновляем таблицу с историей изменений должностей для выбранного студента
+            self.update_position_history_table(self.selected_student_id)
+
+            # Показываем сообщение о выборе студента
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран студент: {selected_student_text}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def change_position_click(self, e):
+        if not self.selected_student_id:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите студента"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        position = self.position_field.value
+        date = self.date_field.value
+        assigned_by = self.assigned_by_field.value
+        order_number = self.order_number_field.value
+
+        if not position or not date or not assigned_by or not order_number:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Добавляем запись об изменении должности в базу данных
+        query = """
+        INSERT INTO position_history (student_id, position, date, assigned_by, order_number)
+        VALUES (?, ?, ?, ?, ?)
+        """
+        execute_query(query, (self.selected_student_id, position, date, assigned_by, order_number))
+
+        # Обновляем таблицу с историей изменений должностей
+        self.update_position_history_table(self.selected_student_id)
+
+        # Очищаем поля ввода
+        self.position_field.value = ""
+        self.date_field.value = ""
+        self.assigned_by_field.value = ""
+        self.order_number_field.value = ""
+
+        self.page.snack_bar = ft.SnackBar(content=ft.Text("Должность успешно изменена"))
+        self.page.snack_bar.open = True
+        self.page.update()
+
+    def update_position_history_table(self, student_id):
+        # Получаем историю изменений должностей для студента
+        query = "SELECT date, position, assigned_by, order_number FROM position_history WHERE student_id = ?"
+        history = execute_query(query, (student_id,), fetch=True)
+
+        # Очищаем таблицу и добавляем записи
+        self.position_history_table.rows = []
+        for record in history:
+            self.position_history_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(record[0])),  # Дата
+                        ft.DataCell(ft.Text(record[1])),  # Должность
+                        ft.DataCell(ft.Text(record[2])),  # Кем присвоено
+                        ft.DataCell(ft.Text(record[3])),  # Номер приказа
+                    ]
+                )
+            )
+
+        self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(VprWorkPage(self.page))
         self.page.update()
 
 class PremiaWorkPage(ft.Column):
@@ -1432,7 +1796,7 @@ class SessionResultsPage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        # Поля для выбора группы, предмета, даты и номера ведомости
+        # Поля для выбора группы, предмета, даты, номера ведомости и семестра
         self.group_dropdown = ft.Dropdown(
             label="Выберите группу",
             options=[ft.dropdown.Option(group) for group in self.get_unique_groups()],
@@ -1441,6 +1805,11 @@ class SessionResultsPage(ft.Column):
         self.subject_field = ft.TextField(label="Предмет", width=300)
         self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
         self.statement_number_field = ft.TextField(label="Номер ведомости", width=300)
+        self.semester_field = ft.Dropdown(
+            label="Семестр", 
+            options=[ft.dropdown.Option(str(i)) for i in range(1, 13)], 
+            width=300
+        )
         self.show_students_button = ft.ElevatedButton("Показать студентов", on_click=self.show_students_click)
 
         # Таблица для отображения студентов и ввода результатов
@@ -1464,6 +1833,7 @@ class SessionResultsPage(ft.Column):
             self.subject_field,
             self.date_field,
             self.statement_number_field,
+            self.semester_field,  # Добавляем поле для семестра
             self.show_students_button,
             ft.Divider(),
             self.students_table,
@@ -1534,8 +1904,9 @@ class SessionResultsPage(ft.Column):
         subject = self.subject_field.value
         date = self.date_field.value
         statement_number = self.statement_number_field.value
+        semester = self.semester_field.value
 
-        if not group_name or not subject or not date or not statement_number:
+        if not group_name or not subject or not date or not statement_number or not semester:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
             self.page.snack_bar.open = True
             self.page.update()
@@ -1554,10 +1925,10 @@ class SessionResultsPage(ft.Column):
                 student_id = student_id[0][0]
 
                 query = """
-                INSERT INTO session_results (group_name, subject, date, statement_number, student_id, attendance, grade)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO session_results (group_name, subject, date, statement_number, student_id, attendance, grade, semester)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """
-                execute_query(query, (group_name, subject, date, statement_number, student_id, attendance, grade))
+                execute_query(query, (group_name, subject, date, statement_number, student_id, attendance, grade, semester))
 
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self.page.snack_bar.open = True

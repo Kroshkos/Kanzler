@@ -155,7 +155,7 @@ def init_db():
     """
     execute_query(query_users)
 
-    # Создание таблицы session_results
+   # Создание таблицы session_results
     query_session_results = """
     CREATE TABLE IF NOT EXISTS session_results (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -166,10 +166,39 @@ def init_db():
         student_id INTEGER NOT NULL,
         attendance TEXT NOT NULL,
         grade TEXT NOT NULL,
+        semester TEXT NOT NULL,  -- Добавляем поле для семестра
         FOREIGN KEY (student_id) REFERENCES students (id)
     );
     """
     execute_query(query_session_results)
+
+    # Создание таблицы penalties (взыскания)
+    query_penalties = """
+    CREATE TABLE IF NOT EXISTS penalties (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        penalty_type TEXT NOT NULL,
+        issued_by TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_penalties)
+
+    # Создание таблицы position_history (история изменений должностей)
+    query_position_history = """
+    CREATE TABLE IF NOT EXISTS position_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        position TEXT NOT NULL,
+        date TEXT NOT NULL,
+        assigned_by TEXT NOT NULL,
+        order_number TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_position_history)
 
     # Добавление тестового пользователя (если его нет)
     test_user_query = "SELECT * FROM users WHERE username = '1'"
@@ -611,3 +640,27 @@ def check_user(username, password):
 def get_students():
     query = "SELECT id, o_surname, o_name, o_lastname, o_course, o_group_name FROM students"
     return execute_query(query, fetch=True)
+
+# Добавление взыскания
+def add_penalty(student_id, date, penalty_type, issued_by, reason):
+    query = """
+    INSERT INTO penalties (student_id, date, penalty_type, issued_by, reason)
+    VALUES (?, ?, ?, ?, ?)
+    """
+    execute_query(query, (student_id, date, penalty_type, issued_by, reason))
+
+# Получение всех взысканий для студента
+def get_penalties_by_student(student_id):
+    query = """
+    SELECT date, penalty_type, issued_by, reason FROM penalties
+    WHERE student_id = ?
+    """
+    return execute_query(query, (student_id,), fetch=True)
+
+def search_students_by_name_part(name_part):
+    query = """
+    SELECT id, o_surname, o_name, o_lastname FROM students
+    WHERE o_surname LIKE ? OR o_name LIKE ? OR o_lastname LIKE ?
+    """
+    name_part = f"%{name_part}%"  # Добавляем % для поиска по части строки
+    return execute_query(query, (name_part, name_part, name_part), fetch=True)
