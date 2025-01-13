@@ -3,6 +3,7 @@ from ui import LoginPage
 from database import init_db
 
 def main(page: ft.Page):
+    
     # Инициализация базы данных
     init_db()
 

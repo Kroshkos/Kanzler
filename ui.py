@@ -1,6 +1,11 @@
 import flet as ft
+import pandas as pd
+from tkinter import filedialog
+from tkinter import Tk
+from openpyxl.utils import get_column_letter
 from datetime import datetime, timedelta
-from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part
+from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part
+
 
 # Страница входа
 class LoginPage(ft.Column):
@@ -60,7 +65,7 @@ class KantslerApp(ft.Column):
         if page is None:
             raise ValueError("Page is null")
         self.page = page
-        self.search_button = ft.ElevatedButton("Поиск студентов", width=300, on_click=self.go_to_search_page)
+        self.search_button = ft.ElevatedButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
         self.kadri_button = ft.ElevatedButton("Кадровая работа", width=300, on_click=self.kadri_work_click)
         self.studi_button = ft.ElevatedButton("Учебная работа", width=300, on_click=self.studi_work_click)
         self.vpr_button = ft.ElevatedButton("Военно-политическая работа", width=300, on_click=self.vpr_click)
@@ -83,7 +88,7 @@ class KantslerApp(ft.Column):
             ft.Divider()
         ]
 
-    # Обработчик нажатия кнопки "Поиск студентов"
+    # Обработчик нажатия кнопки "Поиск курсантов"
     def go_to_search_page(self, e):
         self.page.controls.clear()
         self.page.add(SearchPage(self.page))
@@ -121,8 +126,8 @@ class KadriWorkPage(ft.Column):
         if page is None:
             raise ValueError("Page is null")
         self.page = page
-        self.add_student_button = ft.ElevatedButton("Добавить студента", width=300, on_click=self.add_student_click)
-        self.show_students_button = ft.ElevatedButton("Показать студента", width=300, on_click=self.show_students_click)
+        self.add_student_button = ft.ElevatedButton("Добавить курсанта", width=300, on_click=self.add_student_click)
+        self.show_students_button = ft.ElevatedButton("Показать курсанта", width=300, on_click=self.show_students_click)
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         if self.add_student_button is None:
@@ -139,13 +144,13 @@ class KadriWorkPage(ft.Column):
             self.back_button
         ]
 
-    # Обработчик нажатия кнопки "Добавить студента"
+    # Обработчик нажатия кнопки "Добавить курсанта"
     def add_student_click(self, e):
         self.page.controls.clear()
         self.page.add(AddStudentPage(self.page))
         self.page.update()
 
-    # Обработчик нажатия кнопки "Показать студентов"
+    # Обработчик нажатия кнопки "Показать курсанта"
     def show_students_click(self, e):
         self.page.controls.clear()
         self.page.add(ShowStudentsPage(self.page))
@@ -205,7 +210,7 @@ class SearchPage(ft.Column):
         
         # Добавляем все элементы на страницу
         self.controls = [
-            ft.Text("Поиск студентов", size=20, weight="bold"),
+            ft.Text("Поиск курсантов", size=20, weight="bold"),
             self.search_surname,
             self.additional_fields_container,
             self.additional_fields_dropdown,
@@ -334,7 +339,6 @@ class SearchPage(ft.Column):
         # Очистка контейнера с результатами
         self.results_container.controls.clear()
         
-        # Если найдены студенты, отображаем их
         if students:
             self.results_container.controls.append(ft.Text("Результаты поиска:", size=16, weight="bold"))
             for student in students:
@@ -342,7 +346,7 @@ class SearchPage(ft.Column):
                     ft.Text(f"{student[1]} {student[2]} {student[3]} (Группа: {student[5]}, Курс: {student[4]})")
                 )
         else:
-            self.results_container.controls.append(ft.Text("Студенты не найдены.", color="red"))
+            self.results_container.controls.append(ft.Text("Курсанты не найдены.", color="red"))
         
         # Обновляем страницу
         self.page.update()
@@ -533,7 +537,7 @@ class AddStudentPage(ft.Column):
         self.ld_vb_place_given = ft.TextField(label="Кем выдан", width= 300)
         self.ld_vb_vs_date_of_conscription = ft.TextField(label="Дата призыва", width= 300)
         self.ld_vb_vs_called_upon = ft.TextField(label="Кем призван", width= 605)
-        self.ld_vb_post_post = ft.TextField(label="Должность", width= 300)
+        self.ld_vb_post_post = ft.TextField(label="Должность по штату", width= 300)
         self.ld_vb_post_assigned = ft.TextField(label="Кем назначен", width= 300)
         self.ld_vb_post_date_assigned = ft.TextField(label="Дата назначения", width= 300)
         self.ld_vb_post_number_order = ft.TextField(label="Номер приказа", width= 300)
@@ -1203,6 +1207,14 @@ class AddStudentPage(ft.Column):
 
     def save_click(self, e):
         self.da_summary_score = f"{int(self.da_score_chemistry.value) + int(self.da_score_biology.value) + int(self.da_score_rusian.value) + int(self.da_score_fp.value)}"
+        def format_date(date_str):
+            if not date_str:  # Если дата не указана, возвращаем None
+                return None
+            try:
+                return datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+            except ValueError:
+                raise ValueError(f"Некорректный формат даты: {date_str}. Используйте ДД.ММ.ГГГГ")
+        
         try:
             # Собираем данные из всех полей
             student_data = {
@@ -1213,7 +1225,7 @@ class AddStudentPage(ft.Column):
                 "o_group_name": self.o_group_name.value,
                 "o_gender": self.o_gender.value,
                 "o_age": self.o_age.value,
-                "o_date_of_birth": self.o_date_of_birth.value,
+                "o_date_of_birth": format_date(self.o_date_of_birth.value),
                 "o_place_of_birth": self.o_place_of_birth.value,
                 "o_citizenship": self.o_citizenship.value,
                 "o_nationality": self.o_nationality.value,
@@ -1232,30 +1244,30 @@ class AddStudentPage(ft.Column):
                 "o_photo": self.o_photo.value,
                 "ld_passport_series": self.ld_passport_series.value,
                 "ld_passport_number": self.ld_pasport_number.value,
-                "ld_passport_date_given": self.ld_pasport_date_given.value,
+                "ld_passport_date_given": format_date(self.ld_pasport_date_given.value),
                 "ld_passport_unit_code_given": self.ld_pasport_unit_code_given.value,
                 "ld_passport_place_given": self.ld_pasport_place_given.value,
                 "ld_passport_children": self.ld_passport_children.value,
                 "ld_vb_personal_number": self.ld_vb_personal_number.value,
                 "ld_vb_series": self.ld_vb_series.value,
                 "ld_vb_number": self.ld_vb_number.value,
-                "ld_vb_date_given": self.ld_vb_date_given.value,
+                "ld_vb_date_given": format_date(self.ld_vb_date_given.value),
                 "ld_vb_place_given": self.ld_vb_place_given.value,
-                "ld_vb_vs_date_of_conscription": self.ld_vb_vs_date_of_conscription.value,
+                "ld_vb_vs_date_of_conscription": format_date(self.ld_vb_vs_date_of_conscription.value),
                 "ld_vb_vs_called_upon": self.ld_vb_vs_called_upon.value,
                 "ld_vb_post_post": self.ld_vb_post_post.value,
                 "ld_vb_post_assigned": self.ld_vb_post_assigned.value,
-                "ld_vb_post_date_assigned": self.ld_vb_post_date_assigned.value,
+                "ld_vb_post_date_assigned": format_date(self.ld_vb_post_date_assigned.value),
                 "ld_vb_post_number_order": self.ld_vb_post_number_order.value,
                 "ld_vb_rank_rank": self.ld_vb_rank_rank.value,
                 "ld_vb_rank_assigned": self.ld_vb_rank_assigned.value,
-                "ld_vb_rank_date_assigned": self.ld_vb_rank_date_assigned.value,
+                "ld_vb_rank_date_assigned": format_date(self.ld_vb_rank_date_assigned.value),
                 "ld_vb_rank_number_order": self.ld_vb_rank_number_order.value,
-                "ld_vb_fingerprinting_date": self.ld_vb_fingerprinting_date.value,
+                "ld_vb_fingerprinting_date": format_date(self.ld_vb_fingerprinting_date.value),
                 "ld_vb_fingerprinting_place": self.ld_vb_fingerprinting_place.value,
                 "ld_vb_contract_number": self.ld_vb_contract_number.value,
                 "ld_vb_contract_term": self.ld_vb_contract_term.value,
-                "ld_vb_contract_date": self.ld_vb_contract_date.value,
+                "ld_vb_contract_date": format_date(self.ld_vb_contract_date.value),
                 "ld_vb_contract_number_order": self.ld_vb_contract_number_order.value,
                 "ld_inn": self.ld_inn.value,
                 "ld_snils": self.ld_snils.value,
@@ -1264,7 +1276,7 @@ class AddStudentPage(ft.Column):
                 "ld_education_level": self.ld_education_level.value,
                 "ld_education_series": self.ld_education_series.value,
                 "ld_education_number": self.ld_education_number.value,
-                "ld_education_date_given": self.ld_education_date_given.value,
+                "ld_education_date_given": format_date(self.ld_education_date_given.value),
                 "ld_education_name_given": self.ld_education_name_given.value,
                 "ld_education_city": self.ld_education_city.value,
                 "ld_education_qualification": self.ld_education_qualification.value,
@@ -1272,14 +1284,14 @@ class AddStudentPage(ft.Column):
                 "ld_education_form": self.ld_education_form.value,
                 "ld_drl_series": self.ld_drl_series.value,
                 "ld_drl_number": self.ld_drl_number.value,
-                "ld_drl_date_given": self.ld_drl_date_given.value,
-                "ld_drl_date_end": self.ld_drl_date_end.value,
+                "ld_drl_date_given": format_date(self.ld_drl_date_given.value),
+                "ld_drl_date_end": format_date(self.ld_drl_date_end.value),
                 "ld_drl_unit_code_given": self.ld_drl_unit_code_given.value,
                 "ld_drl_category": self.ld_drl_category.value,
                 "ld_ccv_series": self.ld_ccv_series.value,
                 "ld_ccv_number": self.ld_ccv_number.value,
-                "ld_ccv_date_given": self.ld_ccv_date_given.value,
-                "ld_pvk_date_counted": self.ld_pvk_date_counted.value,
+                "ld_ccv_date_given": format_date(self.ld_ccv_date_given.value),
+                "ld_pvk_date_counted": format_date(self.ld_pvk_date_counted.value),
                 "ld_pvk_address": self.ld_pvk_address.value,
                 "ld_pvk_type_property": self.ld_pvk_type_property.value,
                 "ld_pvk_additional_number": self.ld_pvk_additional_number.value,
@@ -1293,42 +1305,159 @@ class AddStudentPage(ft.Column):
                 "da_score_biology": self.da_score_biology.value,
                 "da_score_rusian": self.da_score_rusian.value,
                 "da_score_fp": self.da_score_fp.value,
-                "da_summary_score": self.da_summary_score,
+                "da_summary_score": f"{int(self.da_score_chemistry.value) + int(self.da_score_biology.value) + int(self.da_score_rusian.value) + int(self.da_score_fp.value)}",
                 "da_group_number": self.da_group_number.value,
                 "da_score_diploma": self.da_score_diploma.value,
                 "da_additional_education": self.da_additional_education.value,
                 "rd_father_surname": self.rd_father_surname.value,
                 "rd_father_name": self.rd_father_name.value,
                 "rd_father_lastname": self.rd_father_lastname.value,
-                "rd_father_date_of_birth": self.rd_father_date_of_birth.value,
+                "rd_father_date_of_birth": format_date(self.rd_father_date_of_birth.value),
                 "rd_father_place_of_birth": self.rd_father_place_of_birth.value,
                 "rd_father_citizenship": self.rd_father_citizenship.value,
                 "rd_father_passport_series": self.rd_father_passport_series.value,
                 "rd_father_passport_number": self.rd_father_passport_number.value,
-                "rd_father_passport_date_given": self.rd_father_passport_date_given.value,
+                "rd_father_passport_date_given": format_date(self.rd_father_passport_date_given.value),
                 "rd_father_passport_place_given": self.rd_father_passport_place_given.value,
                 "rd_father_passport_unit_code_given": self.rd_father_passport_unit_code_given.value,
                 "rd_father_number": self.rd_father_number.value,
                 "rd_mother_surname": self.rd_mother_surname.value,
                 "rd_mother_name": self.rd_mother_name.value,
                 "rd_mother_lastname": self.rd_mother_lastname.value,
-                "rd_mother_date_of_birth": self.rd_mother_date_of_birth.value,                
+                "rd_mother_date_of_birth": format_date(self.rd_mother_date_of_birth.value),
                 "rd_mother_place_of_birth": self.rd_mother_place_of_birth.value,
                 "rd_mother_citizenship": self.rd_mother_citizenship.value,
                 "rd_mother_passport_series": self.rd_mother_passport_series.value,
                 "rd_mother_passport_number": self.rd_mother_passport_number.value,
-                "rd_mother_passport_date_given": self.rd_mother_passport_date_given.value,
+                "rd_mother_passport_date_given": format_date(self.rd_mother_passport_date_given.value),
                 "rd_mother_passport_place_given": self.rd_mother_passport_place_given.value,
                 "rd_mother_passport_unit_code_given": self.rd_mother_passport_unit_code_given.value,
                 "rd_mother_number": self.rd_mother_number.value,
                 "rd_other_info": self.rd_other_info.value,
             }
 
-            # Вызов функцию добавления студента в базу данных(обновить)
             add_student(student_data)
 
-            # Очищаем страницу (готово)
-            self.page.controls.clear()
+            # Очищаем поля ввода
+            self.o_surname.value = ""
+            self.o_name.value = ""
+            self.o_lastname.value = ""
+            self.o_course.value = ""
+            self.o_group_name.value = ""
+            self.o_gender.value = ""
+            self.o_age.value = ""
+            self.o_date_of_birth.value = ""
+            self.o_place_of_birth.value = ""
+            self.o_citizenship.value = ""
+            self.o_nationality.value = ""
+            self.o_religion.value = ""
+            self.o_marital_status.value = ""
+            self.o_occupation_before_military_service.value = ""
+            self.o_bad_habits.value = ""
+            self.o_health_status.value = ""
+            self.o_sports_categories.value = ""
+            self.o_interests.value = ""
+            self.o_skills.value = ""
+            self.o_sociometric_indicators.value = ""
+            self.kontact_residential_address.value = ""
+            self.kontact_number.value = ""
+            self.kontact_email.value = ""
+            self.o_photo.value = ""
+            self.ld_passport_series.value = ""
+            self.ld_pasport_number.value = ""
+            self.ld_pasport_date_given.value = ""
+            self.ld_pasport_unit_code_given.value = ""
+            self.ld_pasport_place_given.value = ""
+            self.ld_passport_children.value = ""
+            self.ld_vb_personal_number.value = ""
+            self.ld_vb_series.value = ""
+            self.ld_vb_number.value = ""
+            self.ld_vb_date_given.value = ""
+            self.ld_vb_place_given.value = ""
+            self.ld_vb_vs_date_of_conscription.value = ""
+            self.ld_vb_vs_called_upon.value = ""
+            self.ld_vb_post_post.value = ""
+            self.ld_vb_post_assigned.value = ""
+            self.ld_vb_post_date_assigned.value = ""
+            self.ld_vb_post_number_order.value = ""
+            self.ld_vb_rank_rank.value = ""
+            self.ld_vb_rank_assigned.value = ""
+            self.ld_vb_rank_date_assigned.value = ""
+            self.ld_vb_rank_number_order.value = ""
+            self.ld_vb_fingerprinting_date.value = ""
+            self.ld_vb_fingerprinting_place.value = ""
+            self.ld_vb_contract_number.value = ""
+            self.ld_vb_contract_term.value = ""
+            self.ld_vb_contract_date.value = ""
+            self.ld_vb_contract_number_order.value = ""
+            self.ld_inn.value = ""
+            self.ld_snils.value = ""
+            self.ld_oms.value = ""
+            self.ld_education_tip.value = ""
+            self.ld_education_level.value = ""
+            self.ld_education_series.value = ""
+            self.ld_education_number.value = ""
+            self.ld_education_date_given.value = ""
+            self.ld_education_name_given.value = ""
+            self.ld_education_city.value = ""
+            self.ld_education_qualification.value = ""
+            self.ld_education_specialization.value = ""
+            self.ld_education_form.value = ""
+            self.ld_drl_series.value = ""
+            self.ld_drl_number.value = ""
+            self.ld_drl_date_given.value = ""
+            self.ld_drl_date_end.value = ""
+            self.ld_drl_unit_code_given.value = ""
+            self.ld_drl_category.value = ""
+            self.ld_ccv_series.value = ""
+            self.ld_ccv_number.value = ""
+            self.ld_ccv_date_given.value = ""
+            self.ld_pvk_date_counted.value = ""
+            self.ld_pvk_address.value = ""
+            self.ld_pvk_type_property.value = ""
+            self.ld_pvk_additional_number.value = ""
+            self.ld_pvk_messenger_main.value = ""
+            self.ld_pvk_messenger_additional.value = ""
+            self.if_social_origin.value = ""
+            self.if_family_composition.value = ""
+            self.if_number_of_children.value = ""
+            self.if_dysfunctional_relatives.value = ""
+            self.da_score_chemistry.value = ""
+            self.da_score_biology.value = ""
+            self.da_score_rusian.value = ""
+            self.da_score_fp.value = ""
+            self.da_group_number.value = ""
+            self.da_score_diploma.value = ""
+            self.da_additional_education.value = ""
+            self.rd_father_surname.value = ""
+            self.rd_father_name.value = ""
+            self.rd_father_lastname.value = ""
+            self.rd_father_date_of_birth.value = ""
+            self.rd_father_place_of_birth.value = ""
+            self.rd_father_citizenship.value = ""
+            self.rd_father_passport_series.value = ""
+            self.rd_father_passport_number.value = ""
+            self.rd_father_passport_date_given.value = ""
+            self.rd_father_passport_place_given.value = ""
+            self.rd_father_passport_unit_code_given.value = ""
+            self.rd_father_number.value = ""
+            self.rd_mother_surname.value = ""
+            self.rd_mother_name.value = ""
+            self.rd_mother_lastname.value = ""
+            self.rd_mother_date_of_birth.value = ""
+            self.rd_mother_place_of_birth.value = ""
+            self.rd_mother_citizenship.value = ""
+            self.rd_mother_passport_series.value = ""
+            self.rd_mother_passport_number.value = ""
+            self.rd_mother_passport_date_given.value = ""
+            self.rd_mother_passport_place_given.value = ""
+            self.rd_mother_passport_unit_code_given.value = ""
+            self.rd_mother_number.value = ""
+            self.rd_other_info.value = ""
+
+            # Показываем сообщение успешного созранения
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Курсант успешно добавлен"))
+            self.page.snack_bar.open = True
             self.page.update()
 
         except Exception as ex:
@@ -1342,7 +1471,7 @@ class AddStudentPage(ft.Column):
         self.page.add(KantslerApp(self.page))
         self.page.update()
 
-# Страница "Показать студентов"
+# Страница "Показать курсантов"
 class ShowStudentsPage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -1350,7 +1479,7 @@ class ShowStudentsPage(ft.Column):
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         self.controls = [
-            ft.Text("Список студентов", size=20, weight="bold"),
+            ft.Text("Список курсантов", size=20, weight="bold"),
             ft.DataGrid(
                 columns=[
                     ft.DataColumn(label="ID"),
@@ -1441,18 +1570,18 @@ class PenaltyWorkPage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        # Поле для ввода ФИО студента с автодополнением
+        # Поле для ввода ФИО курсанта с автодополнением
         self.student_search_field = ft.TextField(
-            label="Введите ФИО студента",
+            label="Введите ФИО курсанта",
             width=300,
             on_change=self.update_student_dropdown
         )
 
-        # Выпадающий список для отображения найденных студентов
+        # Выпадающий список для отображения найденных курсантов
         self.student_dropdown = ft.Dropdown(
             width=300,
-            options=[],  # Начально пустой список
-            visible=False,  # Скрыт по умолчанию
+            options=[],
+            visible=False,
             on_change=self.select_student
         )
 
@@ -1493,20 +1622,20 @@ class PenaltyWorkPage(ft.Column):
             self.back_button
         ]
 
-        # Переменная для хранения выбранного студента
+        # Переменная для хранения выбранного курсанта
         self.selected_student_id = None
 
     def update_student_dropdown(self, e):
         search_text = self.student_search_field.value.strip()
         if search_text:
-            # Ищем студентов по части ФИО
+            # Ищем курсантов по части ФИО
             students = search_students_by_name_part(search_text)
             if students:
                 # Обновляем опции выпадающего списка
                 self.student_dropdown.options = [
                     ft.dropdown.Option(
                         text=f"{student[1]} {student[2]} {student[3]}",
-                        key=str(student[0])  # Используем ID студента как ключ
+                        key=str(student[0])  # Используем ID курсанта как ключ
                     )
                     for student in students
                 ]
@@ -1522,11 +1651,11 @@ class PenaltyWorkPage(ft.Column):
         self.page.update()
 
     def select_student(self, e):
-        # Получаем выбранного студента из выпадающего списка
+        # Получаем выбранного курсанта из выпадающего списка
         selected_student_key = self.student_dropdown.value
         if selected_student_key:
             self.selected_student_id = int(selected_student_key)
-            # Обновляем поле ввода текстом выбранного студента
+            # Обновляем поле ввода текстом выбранного курсанта
             selected_student_text = next(
                 option.text for option in self.student_dropdown.options
                 if option.key == selected_student_key
@@ -1534,17 +1663,17 @@ class PenaltyWorkPage(ft.Column):
             self.student_search_field.value = selected_student_text
             self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
-            # Обновляем таблицу с взысканиями для выбранного студента
+            # Обновляем таблицу с взысканиями для выбранного курсанта
             self.update_penalties_table(self.selected_student_id)
 
-            # Показываем сообщение о выборе студента
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран студент: {selected_student_text}"))
+            # Показываем сообщение о выборе курсанта
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
             self.page.snack_bar.open = True
             self.page.update()
 
     def add_penalty_click(self, e):
         if not self.selected_student_id:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите студента"))
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
             self.page.snack_bar.open = True
             self.page.update()
             return
@@ -1586,7 +1715,7 @@ class PenaltyWorkPage(ft.Column):
         self.page.update()
 
     def update_penalties_table(self, student_id):
-        # Получаем взыскания для студента
+        # Получаем взыскания для выбранного курсанта
         penalties = get_penalties_by_student(student_id)
 
         # Очищаем таблицу и добавляем взыскания
@@ -1620,14 +1749,14 @@ class PositionChangePage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        # Поле для ввода ФИО студента с автодополнением
+        # Поле для ввода ФИО курсанта с автодополнением
         self.student_search_field = ft.TextField(
-            label="Введите ФИО студента",
+            label="Введите ФИО курсанта",
             width=300,
             on_change=self.update_student_dropdown
         )
 
-        # Выпадающий список для отображения найденных студентов
+        # Выпадающий список для отображения найденных курсантов
         self.student_dropdown = ft.Dropdown(
             width=300,
             options=[],  # Начально пустой список
@@ -1672,20 +1801,20 @@ class PositionChangePage(ft.Column):
             self.back_button
         ]
 
-        # Переменная для хранения выбранного студента
+        # Переменная для хранения выбранного курсанта
         self.selected_student_id = None
 
     def update_student_dropdown(self, e):
         search_text = self.student_search_field.value.strip()
         if search_text:
-            # Ищем студентов по части ФИО
+            # Ищем курсантов по части ФИО
             students = search_students_by_name_part(search_text)
             if students:
                 # Обновляем опции выпадающего списка
                 self.student_dropdown.options = [
                     ft.dropdown.Option(
                         text=f"{student[1]} {student[2]} {student[3]}",
-                        key=str(student[0])  # Используем ID студента как ключ
+                        key=str(student[0])  # Используем ID курсанта как ключ
                     )
                     for student in students
                 ]
@@ -1701,11 +1830,11 @@ class PositionChangePage(ft.Column):
         self.page.update()
 
     def select_student(self, e):
-        # Получаем выбранного студента из выпадающего списка
+        # Получаем выбранного курсанта из выпадающего списка
         selected_student_key = self.student_dropdown.value
         if selected_student_key:
             self.selected_student_id = int(selected_student_key)
-            # Обновляем поле ввода текстом выбранного студента
+            # Обновляем поле ввода текстом выбранного курсанта
             selected_student_text = next(
                 option.text for option in self.student_dropdown.options
                 if option.key == selected_student_key
@@ -1713,17 +1842,17 @@ class PositionChangePage(ft.Column):
             self.student_search_field.value = selected_student_text
             self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
-            # Обновляем таблицу с историей изменений должностей для выбранного студента
+            # Обновляем таблицу с историей изменений должностей для выбранного курсанта
             self.update_position_history_table(self.selected_student_id)
 
-            # Показываем сообщение о выборе студента
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран студент: {selected_student_text}"))
+            # Показываем сообщение о выборе курсанта
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
             self.page.snack_bar.open = True
             self.page.update()
 
     def change_position_click(self, e):
         if not self.selected_student_id:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите студента"))
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
             self.page.snack_bar.open = True
             self.page.update()
             return
@@ -1769,7 +1898,7 @@ class PositionChangePage(ft.Column):
         self.page.update()
 
     def update_position_history_table(self, student_id):
-        # Получаем историю изменений должностей для студента
+        # Получаем историю изменений должностей для курсанта
         query = "SELECT date, position, assigned_by, order_number FROM position_history WHERE student_id = ?"
         history = execute_query(query, (student_id,), fetch=True)
 
@@ -1803,21 +1932,55 @@ class SessionResultsPage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        # Поля для выбора группы, предмета, даты, номера ведомости и семестра
-        self.group_dropdown = ft.Dropdown(
-            label="Выберите группу",
-            options=[ft.dropdown.Option(group) for group in self.get_unique_groups()],
-            width=300
+        # Поле для ввода группы с автодополнением
+        self.group_search_field = ft.TextField(
+            label="Введите название группы",
+            width=300,
+            on_change=self.update_group_dropdown
         )
-        self.subject_field = ft.TextField(label="Предмет", width=300)
+
+        # Выпадающий список для отображения найденных групп
+        self.group_dropdown = ft.Dropdown(
+            width=300,
+            options=[],  # Начально пустой список
+            visible=False,  # Скрыт по умолчанию
+            on_change=self.select_group
+        )
+
+        # Поле для ввода предмета с автодополнением
+        self.subject_search_field = ft.TextField(
+            label="Введите название предмета",
+            width=300,
+            on_change=self.update_subject_dropdown
+        )
+
+        # Выпадающий список для отображения найденных предметов
+        self.subject_dropdown = ft.Dropdown(
+            width=300,
+            options=[],  # Начально пустой список
+            visible=False,  # Скрыт по умолчанию
+            on_change=self.select_subject
+        )
+
+        # Поля для выбора даты, номера ведомости и семестра
         self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
         self.statement_number_field = ft.TextField(label="Номер ведомости", width=300)
+        self.statement_tip_field = ft.Dropdown(
+            label="Тип ведомости",
+            options=[
+                ft.dropdown.Option("Первая"),
+                ft.dropdown.Option("Повторная 1"),
+                ft.dropdown.Option("Повторная 2"),
+                ft.dropdown.Option("Индивидуальная")
+            ],
+            width=300
+        )
         self.semester_field = ft.Dropdown(
             label="Семестр", 
             options=[ft.dropdown.Option(str(i)) for i in range(1, 13)], 
             width=300
         )
-        self.show_students_button = ft.ElevatedButton("Показать студентов", on_click=self.show_students_click)
+        self.show_students_button = ft.ElevatedButton("Выставить оценки", on_click=self.show_students_click)
 
         self.students_table = ft.DataTable(
             columns=[
@@ -1836,10 +1999,13 @@ class SessionResultsPage(ft.Column):
 
         self.controls = [
             ft.Text("Результаты сессии", size=20, weight="bold"),
+            self.group_search_field,
             self.group_dropdown,
-            self.subject_field,
+            self.subject_search_field,
+            self.subject_dropdown,
             self.date_field,
             self.statement_number_field,
+            self.statement_tip_field,
             self.semester_field,
             self.show_students_button,
             ft.Divider(),
@@ -1847,27 +2013,160 @@ class SessionResultsPage(ft.Column):
             ft.Row([self.save_button, self.back_button])
         ]
 
-    def get_unique_groups(self):
-        # Получаем уникальные группы из базы данных
-        query = "SELECT DISTINCT o_group_name FROM students"
-        groups = execute_query(query, fetch=True)
+        # Переменная для хранения выбранной группы
+        self.selected_group = None
+        # Переменная для хранения выбранного предмета
+        self.selected_subject = None
+
+    def update_group_dropdown(self, e):
+        search_text = self.group_search_field.value.strip()
+        if search_text:
+            # Ищем группы по части названия
+            groups = self.get_groups_by_name_part(search_text)
+            if groups:
+                # Обновляем опции выпадающего списка
+                self.group_dropdown.options = [
+                    ft.dropdown.Option(group) for group in groups
+                ]
+                self.group_dropdown.visible = True  # Показываем выпадающий список
+            else:
+                self.group_dropdown.options = []
+                self.group_dropdown.visible = False  # Скрываем выпадающий список, если нет результатов
+        else:
+            # Если поле поиска пустое, очищаем список и скрываем его
+            self.group_dropdown.options = []
+            self.group_dropdown.visible = False
+
+        self.page.update()
+
+    def select_group(self, e):
+        # Получаем выбранную группу из выпадающего списка
+        selected_group = self.group_dropdown.value
+        if selected_group:
+            self.selected_group = selected_group
+            # Обновляем поле ввода текстом выбранной группы
+            self.group_search_field.value = selected_group
+            self.group_dropdown.visible = False  # Скрываем выпадающий список после выбора
+
+            # Показываем сообщение о выборе группы
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбрана группа: {selected_group}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def update_subject_dropdown(self, e):
+        search_text = self.subject_search_field.value.strip()
+        if search_text:
+            # Ищем предметы по части названия
+            subjects = get_subjects_by_name_part(search_text)
+            if subjects:
+                # Обновляем опции выпадающего списка
+                self.subject_dropdown.options = [
+                    ft.dropdown.Option(subject[1]) for subject in subjects
+                ]
+                self.subject_dropdown.visible = True  # Показываем выпадающий список
+            else:
+                self.subject_dropdown.options = []
+                self.subject_dropdown.visible = False  # Скрываем выпадающий список, если нет результатов
+        else:
+            # Если поле поиска пустое, очищаем список и скрываем его
+            self.subject_dropdown.options = []
+            self.subject_dropdown.visible = False
+
+        self.page.update()
+
+    def select_subject(self, e):
+        # Получаем выбранный предмет из выпадающего списка
+        selected_subject = self.subject_dropdown.value
+        if selected_subject:
+            self.selected_subject = selected_subject
+            # Обновляем поле ввода текстом выбранного предмета
+            self.subject_search_field.value = selected_subject
+            self.subject_dropdown.visible = False  # Скрываем выпадающий список после выбора
+
+            # Показываем сообщение о выборе предмета
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран предмет: {selected_subject}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def get_groups_by_name_part(self, search_text):
+        # Получаем список групп, которые содержат введенный текст
+        query = "SELECT DISTINCT o_group_name FROM students WHERE o_group_name LIKE ?"
+        groups = execute_query(query, (f"%{search_text}%",), fetch=True)
         return [group[0] for group in groups]
 
     def show_students_click(self, e):
-        group_name = self.group_dropdown.value
-        if not group_name:
+        if not self.selected_group:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
             self.page.snack_bar.open = True
             self.page.update()
             return
 
-        # Получаем список студентов выбранной группы
-        query = "SELECT id, o_surname, o_name, o_lastname FROM students WHERE o_group_name = ?"
-        students = execute_query(query, (group_name,), fetch=True)
+        if not self.selected_subject:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
 
-        # Очищаем таблицу и добавляем студентов
+        statement_tip = self.statement_tip_field.value
+        semester = self.semester_field.value
+
+        if not statement_tip or not semester:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Получаем список курсантов выбранной группы
+        query = "SELECT id, o_surname, o_name, o_lastname FROM students WHERE o_group_name = ?"
+        students = execute_query(query, (self.selected_group,), fetch=True)
+
+        # Очищаем таблицу
         self.students_table.rows = []
-        for i, student in enumerate(students):
+
+        # В зависимости от типа ведомости фильтруем студентов
+        if statement_tip == "Первая":
+            # Показываем всех студентов
+            filtered_students = students
+        elif statement_tip == "Повторная 1":
+            # Показываем только тех, кто получил 2 или не присутствовал на экзамене по первой ведомости
+            filtered_students = []
+            for student in students:
+                student_id = student[0]
+                query = """
+                SELECT grade, attendance 
+                FROM session_results 
+                WHERE student_id = ? 
+                AND subject = ? 
+                AND semester = ?
+                AND statement_tip = 'Первая'
+                """
+                result = execute_query(query, (student_id, self.selected_subject, semester), fetch=True)
+                if result and (result[0][0] == "2" or result[0][1] == "Отсутствовал"):
+                    filtered_students.append(student)
+        elif statement_tip == "Повторная 2":
+            # Показываем только тех, кто получил 2 или не присутствовал на экзамене по первой и повторной 1 ведомости
+            filtered_students = []
+            for student in students:
+                student_id = student[0]
+                query = """
+                SELECT grade, attendance 
+                FROM session_results 
+                WHERE student_id = ? 
+                AND subject = ? 
+                AND semester = ? 
+                AND (statement_tip = 'Первая' OR statement_tip = 'Повторная 1')
+                """
+                result = execute_query(query, (student_id, self.selected_subject, semester), fetch=True)
+                if result and all((r[0] == "2" or r[1] == "Отсутствовал") for r in result):
+                    filtered_students.append(student)
+        elif statement_tip == "Индивидуальная":
+            # Показываем всех студентов, но добавляем колонку с чекбоксами
+            filtered_students = students
+        else:
+            filtered_students = []
+
+        # Добавляем студентов в таблицу
+        for i, student in enumerate(filtered_students):
             attendance_dropdown = ft.Dropdown(
                 options=[
                     ft.dropdown.Option("Присутствовал"),
@@ -1885,27 +2184,56 @@ class SessionResultsPage(ft.Column):
                 ],
                 value="5"
             )
-            self.students_table.rows.append(
-                ft.DataRow(
-                    cells=[
-                        ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
-                        ft.DataCell(ft.Text(f"{student[1]} {student[2]} {student[3]}")),  # ФИО
-                        ft.DataCell(ft.Container(attendance_dropdown, width=150)),  # Присутствие
-                        ft.DataCell(ft.Container(grade_dropdown, width=100)),  # Оценка
-                    ]
-                )
-            )
+
+            # Если тип ведомости "Индивидуальная", добавляем чекбокс
+            if statement_tip == "Индивидуальная":
+                checkbox = ft.Checkbox(value=False)
+                row_cells = [
+                    ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
+                    ft.DataCell(ft.Text(f"{student[1]} {student[2]} {student[3]}")),  # ФИО
+                    ft.DataCell(ft.Container(attendance_dropdown, width=150)),  # Присутствие
+                    ft.DataCell(ft.Container(grade_dropdown, width=100)),  # Оценка
+                    ft.DataCell(checkbox)  # Чекбокс
+                ]
+            else:
+                row_cells = [
+                    ft.DataCell(ft.Text(str(i + 1))),  # Номер по порядку
+                    ft.DataCell(ft.Text(f"{student[1]} {student[2]} {student[3]}")),  # ФИО
+                    ft.DataCell(ft.Container(attendance_dropdown, width=150)),  # Присутствие
+                    ft.DataCell(ft.Container(grade_dropdown, width=100)),  # Оценка
+                ]
+
+            self.students_table.rows.append(ft.DataRow(cells=row_cells))
+
+        # Если тип ведомости "Индивидуальная", добавляем колонку с чекбоксами
+        if statement_tip == "Индивидуальная":
+            self.students_table.columns.append(ft.DataColumn(ft.Text("Выбрать")))
+        else:
+            # Убираем колонку с чекбоксами, если она была добавлена ранее
+            if len(self.students_table.columns) > 4:
+                self.students_table.columns.pop()
 
         self.page.update()
 
     def save_results_click(self, e):
-        group_name = self.group_dropdown.value
-        subject = self.subject_field.value
+        if not self.selected_group:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        if not self.selected_subject:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
         date_str = self.date_field.value
         statement_number = self.statement_number_field.value
+        statement_tip = self.statement_tip_field.value
         semester = self.semester_field.value
 
-        if not group_name or not subject or not date_str or not statement_number or not semester:
+        if not date_str or not statement_number or not semester or not statement_tip:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
             self.page.snack_bar.open = True
             self.page.update()
@@ -1920,26 +2248,55 @@ class SessionResultsPage(ft.Column):
             self.page.update()
             return
 
-        # Сохраняем результаты для каждого студента
+        # Сохраняем результаты для каждого курсанта
         for row in self.students_table.rows:
-            student_name = row.cells[1].content.value  # Получаем ФИО студента
-            attendance_dropdown = row.cells[2].content  # Получаем Dropdown для присутствия
-            grade_dropdown = row.cells[3].content  # Получаем Dropdown для оценки
+            student_name = row.cells[1].content.value  # Получаем ФИО курсанта
+
+            # Если тип ведомости "Индивидуальная", проверяем чекбокс
+            if statement_tip == "Индивидуальная":
+                checkbox = row.cells[4].content.value  # Получаем значение чекбокса
+                if not checkbox:  # Если чекбокс не отмечен, пропускаем студента
+                    continue
+
+            # Извлекаем Dropdown из Container
+            attendance_container = row.cells[2].content
+            attendance_dropdown = attendance_container.content  # Получаем Dropdown для присутствия
+
+            grade_container = row.cells[3].content
+            grade_dropdown = grade_container.content  # Получаем Dropdown для оценки
 
             attendance = attendance_dropdown.value  # Присутствие
             grade = grade_dropdown.value  # Оценка
 
-            # Получаем ID студента по ФИО
+            # Получаем ID курсанта по ФИО
             query = "SELECT id FROM students WHERE o_surname || ' ' || o_name || ' ' || o_lastname = ?"
             student_id = execute_query(query, (student_name,), fetch=True)
             if student_id:
                 student_id = student_id[0][0]
 
-                query = """
-                INSERT INTO session_results (group_name, subject, date, statement_number, student_id, attendance, grade, semester)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                # Проверяем, есть ли уже запись с таким же номером и типом ведомости для этого курсанта и предмета
+                check_query = """
+                SELECT COUNT(*) 
+                FROM session_results 
+                WHERE student_id = ? 
+                AND subject = ? 
+                AND statement_number = ?
+                AND statement_tip = ?
                 """
-                execute_query(query, (group_name, subject, date_obj, statement_number, student_id, attendance, grade, semester))
+                count = execute_query(check_query, (student_id, self.selected_subject, statement_number, statement_tip), fetch=True)
+                if count and count[0][0] > 0:
+                    # Если запись уже существует, пропускаем сохранение и выводим сообщение
+                    self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
+                    self.page.snack_bar.open = True
+                    self.page.update()
+                    continue
+
+                # Если записи нет, сохраняем результат
+                query = """
+                INSERT INTO session_results (group_name, subject, date, statement_number, statement_tip, student_id, attendance, grade, semester)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """
+                execute_query(query, (self.selected_group, self.selected_subject, date_obj, statement_number, statement_tip, student_id, attendance, grade, semester))
 
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self.page.snack_bar.open = True
@@ -1960,7 +2317,7 @@ class PremiaWorkPage(ft.Column):
         # Поля для выбора курса, дат и семестра
         self.course_dropdown = ft.Dropdown(
             label="Выберите курс",
-            options=[ft.dropdown.Option(str(i)) for i in range(1, 6)],  # Предположим, что курсов 5
+            options=[ft.dropdown.Option(str(i)) for i in range(2021, 2026)],  # Предположим, что курсов 5
             width=300
         )
         self.start_date_field = ft.TextField(label="Дата начала (ДД.ММ.ГГГГ)", width=300)
@@ -1971,6 +2328,9 @@ class PremiaWorkPage(ft.Column):
             width=300
         )
         self.show_results_button = ft.ElevatedButton("Показать результаты", on_click=self.show_results_click)
+
+        # Кнопка для экспорта в Excel
+        self.export_button = ft.ElevatedButton("Экспорт в Excel", on_click=self.export_to_excel)
 
         # Таблица для отображения результатов
         self.results_table = ft.DataTable(
@@ -1983,6 +2343,7 @@ class PremiaWorkPage(ft.Column):
                 ft.DataColumn(ft.Text("Наличие взыскания")),
                 ft.DataColumn(ft.Text("Результат сессии")),
                 ft.DataColumn(ft.Text("Размер премии")),
+                ft.DataColumn(ft.Text("Причина изменения премии")),  # Новая колонка
             ],
             rows=[]
         )
@@ -1997,6 +2358,7 @@ class PremiaWorkPage(ft.Column):
             self.end_date_field,
             self.semester_dropdown,
             self.show_results_button,
+            self.export_button,  # Добавляем кнопку экспорта
             ft.Divider(),
             self.results_table,
             self.back_button
@@ -2024,20 +2386,31 @@ class PremiaWorkPage(ft.Column):
             self.page.update()
             return
 
-        # Получаем список студентов выбранного курса
+        # Получаем список курсантов выбранного курса
         query = "SELECT id, o_surname, o_name, o_lastname, ld_vb_personal_number, ld_vb_rank_rank, ld_vb_post_post FROM students WHERE o_course = ?"
         students = execute_query(query, (course,), fetch=True)
 
-        # Очищаем таблицу и добавляем студентов
+        # Очищаем таблицу и добавляем результаты
         self.results_table.rows = []
         for i, student in enumerate(students):
             student_id = student[0]
             full_name = f"{student[1]} {student[2]} {student[3]}"
             personal_number = student[4]
             rank = student[5]
-            position = student[6]
+            post = student[6]
 
-            # Получаем взыскания для студента за выбранный период
+            # Получаем последнюю должность из таблицы position_history
+            position_query = """
+            SELECT position, date, assigned_by, order_number 
+            FROM position_history 
+            WHERE student_id = ? 
+            ORDER BY date DESC 
+            LIMIT 1
+            """
+            position_result = execute_query(position_query, (student_id,), fetch=True)
+            last_position = position_result[0] if position_result else None
+
+            # Получаем взыскания для курсанта за выбранный период
             penalties_query = """
             SELECT date, penalty_type, issued_by 
             FROM penalties 
@@ -2050,11 +2423,25 @@ class PremiaWorkPage(ft.Column):
             # Формируем текст с выговорами
             penalty_text = ", ".join([f"Выговор от {datetime.strptime(p[0], '%Y-%m-%d').strftime('%d.%m.%Y')} {p[2]}" for p in penalties]) if penalties else "Нет"
 
-            # Получаем результаты сессии для выбранного семестра
-            session_query = "SELECT grade FROM session_results WHERE student_id = ? AND semester = ?"
+            # Получаем результаты сессии для выбранного семестра, учитывая только последнюю оценку по каждому предмету
+            session_query = """
+            SELECT subject, grade
+            FROM (
+                SELECT subject, grade, date,
+                    ROW_NUMBER() OVER (PARTITION BY subject ORDER BY date DESC) as rn
+                FROM session_results
+                WHERE student_id = ? AND semester = ?
+            ) AS latest_grades
+            WHERE rn = 1
+            """
             session_results = execute_query(session_query, (student_id, semester), fetch=True)
-            grades = [result[0] for result in session_results]
-            min_grade = min(grades) if grades else None
+
+            # Если есть результаты, берем минимальную оценку из последних оценок
+            if session_results:
+                grades = [result[1] for result in session_results]
+                min_grade = min(grades)
+            else:
+                min_grade = None
 
             # Определяем результат сессии
             if min_grade == "2":
@@ -2068,8 +2455,20 @@ class PremiaWorkPage(ft.Column):
             else:
                 session_result = "нет данных"
 
-            # Определяем размер премии
-            if session_result == "неудовлетворительно" or penalties:
+            # Определяем размер премии и причину изменения
+            premia_size = 0
+            premia_reason = ""
+
+            if min_grade == "2":
+                premia_size = 1
+                premia_reason = "Неудовлетворительный результат сессии"
+            elif penalties:
+                premia_size = 1
+                premia_reason = "Наличие дисциплинарного взыскания"
+            elif last_position and last_position[0].lower() not in ["курсант", "слушатель"]:
+                premia_size = 25
+                premia_reason = f"Занимает должность {last_position[0]} приказ {last_position[3]} от {datetime.strptime(last_position[1], '%Y-%m-%d').strftime('%d.%m.%Y')}г."
+            elif session_result == "неудовлетворительно":
                 premia_size = 1
             elif session_result == "удовлетворительно":
                 premia_size = 5
@@ -2077,10 +2476,6 @@ class PremiaWorkPage(ft.Column):
                 premia_size = 15
             elif session_result == "отлично":
                 premia_size = 25
-            elif position not in ["курсант", "слушатель"] and min_grade in ["3", "4", "5"]:
-                premia_size = 25
-            else:
-                premia_size = 0
 
             # Добавляем строку в таблицу
             self.results_table.rows.append(
@@ -2090,15 +2485,61 @@ class PremiaWorkPage(ft.Column):
                         ft.DataCell(ft.Text(rank)),  # Воинское звание
                         ft.DataCell(ft.Text(full_name)),  # ФИО
                         ft.DataCell(ft.Text(personal_number)),  # Личный номер
-                        ft.DataCell(ft.Text(position)),  # Должность
+                        ft.DataCell(ft.Text(post)),  # Должность
                         ft.DataCell(ft.Text(penalty_text)),  # Наличие взыскания
                         ft.DataCell(ft.Text(session_result)),  # Результат сессии
                         ft.DataCell(ft.Text(str(premia_size))),  # Размер премии
+                        ft.DataCell(ft.Text(premia_reason)),  # Причина изменения премии
                     ]
                 )
             )
 
         self.page.update()
+
+    def export_to_excel(self, e):
+        # Собираем данные из таблицы
+        data = []
+        for row in self.results_table.rows:
+            data.append([cell.content.value for cell in row.cells])
+
+        # Создаем DataFrame из данных
+        df = pd.DataFrame(data, columns=[
+            "№", "Воинское звание", "ФИО", "Личный номер", "Должность", 
+            "Наличие взыскания", "Результат сессии", "Размер премии", "Причина изменения премии"
+        ])
+
+        # Используем tkinter для выбора пути сохранения файла
+        root = Tk()
+        root.withdraw()  # Скрываем основное окно tkinter
+        root.attributes('-topmost', True)  # Окно поверх всех окон
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".xlsx",
+            filetypes=[("Excel files", "*.xlsx")],
+            title="Сохранить файл как"
+        )
+
+        if file_path:
+            # Сохраняем DataFrame в Excel
+            with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
+                df.to_excel(writer, index=False, sheet_name="Премии")
+                worksheet = writer.sheets["Премии"]
+
+                # Настраиваем ширину столбцов в зависимости от содержимого
+                for column in worksheet.columns:
+                    max_length = 0
+                    column_letter = get_column_letter(column[0].column)  # Получаем букву столбца
+                    for cell in column:
+                        try:
+                            if len(str(cell.value)) > max_length:
+                                max_length = len(str(cell.value))
+                        except:
+                            pass
+                    adjusted_width = (max_length + 2) * 1.2  # Добавляем небольшой отступ
+                    worksheet.column_dimensions[column_letter].width = adjusted_width
+
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Файл сохранен: {file_path}"))
+            self.page.snack_bar.open = True
+            self.page.update()
 
     def back_click(self, e):
         self.page.controls.clear()
