@@ -6,8 +6,6 @@ from openpyxl.utils import get_column_letter
 from datetime import datetime, timedelta
 from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part
 
-
-# Страница входа
 class LoginPage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -58,7 +56,6 @@ class LoginPage(ft.Column):
             self.error_text.value = f"Произошла ошибка: {ex}"
             self.page.update()
 
-# Основная страница приложения
 class KantslerApp(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -117,49 +114,6 @@ class KantslerApp(ft.Column):
     def premia_click(self, e):
         self.page.controls.clear()        
         self.page.add(PremiaWorkPage(self.page))
-        self.page.update()
-
-# Страница "Кадровая работа"
-class KadriWorkPage(ft.Column):
-    def __init__(self, page):
-        super().__init__()
-        if page is None:
-            raise ValueError("Page is null")
-        self.page = page
-        self.add_student_button = ft.ElevatedButton("Добавить курсанта", width=300, on_click=self.add_student_click)
-        self.show_students_button = ft.ElevatedButton("Показать курсанта", width=300, on_click=self.show_students_click)
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-
-        if self.add_student_button is None:
-            raise ValueError("Add student button is null")
-        if self.show_students_button is None:
-            raise ValueError("Show students button is null")
-        if self.back_button is None:
-            raise ValueError("Back button is null")
-
-        self.controls = [
-            ft.Text("Кадровая работа", size=20, weight="bold"),
-            self.add_student_button,
-            self.show_students_button,
-            self.back_button
-        ]
-
-    # Обработчик нажатия кнопки "Добавить курсанта"
-    def add_student_click(self, e):
-        self.page.controls.clear()
-        self.page.add(AddStudentPage(self.page))
-        self.page.update()
-
-    # Обработчик нажатия кнопки "Показать курсанта"
-    def show_students_click(self, e):
-        self.page.controls.clear()
-        self.page.add(ShowStudentsPage(self.page))
-        self.page.update()
-
-    # Обработчик нажатия кнопки "Назад"
-    def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(KantslerApp(self.page))
         self.page.update()
 
 class SearchPage(ft.Column):
@@ -353,6 +307,64 @@ class SearchPage(ft.Column):
 
     # Обработчик возврата на главную страницу
     def back_to_main(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+class KadriWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        if page is None:
+            raise ValueError("Page is null")
+        self.page = page
+        self.add_student_button = ft.ElevatedButton("Добавить курсанта", width=300, on_click=self.add_student_click)
+        self.show_students_button = ft.ElevatedButton("Показать курсанта", width=300, on_click=self.show_students_click)
+        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", width=300, on_click=self.penalty_click)
+        self.change_position_button = ft.ElevatedButton("Изменить должность", width=300, on_click=self.go_to_position_change_page)
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        if self.add_student_button is None:
+            raise ValueError("Add student button is null")
+        if self.show_students_button is None:
+            raise ValueError("Show students button is null")
+        if self.back_button is None:
+            raise ValueError("Back button is null")
+
+        self.controls = [
+            ft.Text("Кадровая работа", size=20, weight="bold"),
+            self.add_student_button,
+            self.show_students_button,
+            self.add_penalty_button,
+            self.change_position_button,
+            self.back_button
+        ]
+
+    # Обработчик нажатия кнопки "Добавить курсанта"
+    def add_student_click(self, e):
+        self.page.controls.clear()
+        self.page.add(AddStudentPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Показать курсанта"
+    def show_students_click(self, e):
+        self.page.controls.clear()
+        self.page.add(ShowStudentsPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Добавить взыскание"
+    def penalty_click(self, e):
+        self.page.controls.clear()
+        self.page.add(PenaltyWorkPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Изменить должность"
+    def go_to_position_change_page(self, e):
+        self.page.controls.clear()
+        self.page.add(PositionChangePage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Назад"
+    def back_click(self, e):
         self.page.controls.clear()
         self.page.add(KantslerApp(self.page))
         self.page.update()
@@ -1471,7 +1483,6 @@ class AddStudentPage(ft.Column):
         self.page.add(KantslerApp(self.page))
         self.page.update()
 
-# Страница "Показать курсантов"
 class ShowStudentsPage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -1502,67 +1513,6 @@ class ShowStudentsPage(ft.Column):
         self.page.add(KadriWorkPage(self.page))
         self.page.update()
 
-
-# Страница "Учебная работа"
-class StudiWorkPage(ft.Column):
-    def __init__(self, page):
-        super().__init__()
-        self.page = page            
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-
-        self.controls = [
-            ft.Text("Учебная работа", size=20, weight="bold"),
-            self.back_button    
-        ]
-
-    # Обработчик нажатия кнопки "Назад" 
-    def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(KantslerApp(self.page))
-        self.page.update()
-
-class VprWorkPage(ft.Column):
-    def __init__(self, page):
-        super().__init__()
-        self.page = page
-        self.scroll = True
-        self.expand = True
-
-        # Кнопка для добавления взыскания
-        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.penalty_click)
-
-        # Кнопка для перехода на страницу изменения должности
-        self.change_position_button = ft.ElevatedButton("Изменить должность", on_click=self.go_to_position_change_page)
-
-        # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-
-        self.controls = [
-            ft.Text("Военно-политическая работа", size=20, weight="bold"),
-            self.add_penalty_button,
-            self.change_position_button,
-            self.back_button
-        ]
-    
-    # Обработчик нажатия кнопки "Добавить взыскание"
-    def penalty_click(self, e):
-        self.page.controls.clear()
-        self.page.add(PenaltyWorkPage(self.page))
-        self.page.update()
-
-    # Обработчик нажатия кнопки "Изменить должность"
-    def go_to_position_change_page(self, e):
-        self.page.controls.clear()
-        self.page.add(PositionChangePage(self.page))
-        self.page.update()
-
-    # Обработчик нажатия кнопки "Назад"
-    def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(KantslerApp(self.page))
-        self.page.update()
-
-# Страница "Военно-политическая работа"
 class PenaltyWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -1587,8 +1537,25 @@ class PenaltyWorkPage(ft.Column):
 
         # Поля для ввода данных о взыскании
         self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
-        self.penalty_type_field = ft.TextField(label="Тип взыскания", width=300)
-        self.issued_by_field = ft.TextField(label="От кого", width=300)
+        self.penalty_type_field = ft.Dropdown(
+            label="Тип взыскания", 
+            options=[
+                ft.dropdown.Option("Грубый дисциплинарный проступок"),
+                ft.dropdown.Option("Строгий выговор"),
+                ft.dropdown.Option("Выговор")
+            ],
+            width=300)
+
+        self.issued_by_field = ft.Dropdown(
+            label="От кого",
+            options= [
+                ft.dropdown.Option("Начальника академии"),
+                ft.dropdown.Option("Заместителя начальника академии"),
+                ft.dropdown.Option("Начальника факультета"),
+                ft.dropdown.Option("Заместителя начальника факультета"),
+                ft.dropdown.Option("Начальника курса")
+            ],
+            width=300)
         self.reason_field = ft.TextField(label="За что", width=300)
 
         # Кнопка для добавления взыскания
@@ -1738,10 +1705,9 @@ class PenaltyWorkPage(ft.Column):
 
     def back_click(self, e):
         self.page.controls.clear()
-        self.page.add(VprWorkPage(self.page))
+        self.page.add(KadriWorkPage(self.page))
         self.page.update()
 
-# Страница "Изменение должности"
 class PositionChangePage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -1765,9 +1731,24 @@ class PositionChangePage(ft.Column):
         )
 
         # Поля для ввода данных о должности
-        self.position_field = ft.TextField(label="Должность", width=300)
+        self.position_field = ft.Dropdown(
+            label="Должность",
+            options=[
+                ft.dropdown.Option("Заместитель командира взвода"),
+                ft.dropdown.Option("Командир 1 отделения"),
+                ft.dropdown.Option("Командир 2 отделения"),
+                ft.dropdown.Option("Командир 3 отделения")
+            ], 
+            width=300)
+        
         self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
-        self.assigned_by_field = ft.TextField(label="Кем присвоено", width=300)
+        self.assigned_by_field = ft.Dropdown(
+            label="Кем присвоено",
+            options=[
+                ft.dropdown.Option("НВМедА")
+            ], 
+            width=300)
+
         self.order_number_field = ft.TextField(label="Номер приказа", width=300)
 
         # Кнопка для изменения должности
@@ -1922,7 +1903,45 @@ class PositionChangePage(ft.Column):
 
     def back_click(self, e):
         self.page.controls.clear()
-        self.page.add(VprWorkPage(self.page))
+        self.page.add(KadriWorkPage(self.page))
+        self.page.update()
+
+class StudiWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page            
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Учебная работа", size=20, weight="bold"),
+            self.back_button    
+        ]
+
+    # Обработчик нажатия кнопки "Назад" 
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+class VprWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Кнопка для возврата на главную страницу
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Военно-политическая работа", size=20, weight="bold"),
+            self.back_button
+        ]
+
+    # Обработчик нажатия кнопки "Назад"
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
         self.page.update()
 
 class SessionResultsPage(ft.Column):
@@ -2401,7 +2420,7 @@ class PremiaWorkPage(ft.Column):
 
             # Получаем последнюю должность из таблицы position_history
             position_query = """
-            SELECT position, date, assigned_by, order_number 
+            SELECT position, date, order_number 
             FROM position_history 
             WHERE student_id = ? 
             ORDER BY date DESC 
@@ -2410,18 +2429,26 @@ class PremiaWorkPage(ft.Column):
             position_result = execute_query(position_query, (student_id,), fetch=True)
             last_position = position_result[0] if position_result else None
 
+            if last_position[0] == "Заместитель командира взвода":
+                formated_post = "заместителя командира взвода"
+            elif last_position[0] == "Командир 1 отделения":
+                formated_post = "командира 1 отделения"
+            elif last_position[0] == "Командир 2 отделения":
+                formated_post = "командира 2 отделения"
+            elif last_position[0] == "Командир 3 отделения":
+                formated_post = "командира 3 отделения"
+
             # Получаем взыскания для курсанта за выбранный период
             penalties_query = """
             SELECT date, penalty_type, issued_by 
             FROM penalties 
             WHERE student_id = ? 
             AND date BETWEEN ? AND ?
-            AND penalty_type = 'Выговор'
             """
             penalties = execute_query(penalties_query, (student_id, start_date, end_date), fetch=True)
 
             # Формируем текст с выговорами
-            penalty_text = ", ".join([f"Выговор от {datetime.strptime(p[0], '%Y-%m-%d').strftime('%d.%m.%Y')} {p[2]}" for p in penalties]) if penalties else "Нет"
+            penalty_text = ", ".join([f"{p[1]} от {p[2]} (от {datetime.strptime(p[0], '%Y-%m-%d').strftime('%d.%m.%Y')})" for p in penalties]) if penalties else "Нет"
 
             # Получаем результаты сессии для выбранного семестра, учитывая только последнюю оценку по каждому предмету
             session_query = """
@@ -2467,7 +2494,7 @@ class PremiaWorkPage(ft.Column):
                 premia_reason = "Наличие дисциплинарного взыскания"
             elif last_position and last_position[0].lower() not in ["курсант", "слушатель"]:
                 premia_size = 25
-                premia_reason = f"Занимает должность {last_position[0]} приказ {last_position[3]} от {datetime.strptime(last_position[1], '%Y-%m-%d').strftime('%d.%m.%Y')}г."
+                premia_reason = f"Занимает должность {formated_post} (приказ НВМедА № {last_position[2]} от {datetime.strptime(last_position[1], '%Y-%m-%d').strftime('%d.%m.%Y')}г.)"
             elif session_result == "неудовлетворительно":
                 premia_size = 1
             elif session_result == "удовлетворительно":

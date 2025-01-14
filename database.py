@@ -187,6 +187,20 @@ def init_db():
     """
     execute_query(query_penalties)
 
+    # Создание таблицы encouragements (поощерения)
+    query_encouragements = """
+    CREATE TABLE IF NOT EXISTS encouragements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        encouragement_type TEXT NOT NULL,
+        issued_by TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_encouragements)
+
     # Создание таблицы position_history (история изменений должностей)
     query_position_history = """
     CREATE TABLE IF NOT EXISTS position_history (
