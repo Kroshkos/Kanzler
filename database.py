@@ -173,33 +173,36 @@ def init_db():
     """
     execute_query(query_session_results)
 
-    # Создание таблицы penalties (взыскания)
-    query_penalties = """
-    CREATE TABLE IF NOT EXISTS penalties (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        student_id INTEGER NOT NULL,
-        date TEXT NOT NULL,
-        penalty_type TEXT NOT NULL,
-        issued_by TEXT NOT NULL,
-        reason TEXT NOT NULL,
-        FOREIGN KEY (student_id) REFERENCES students (id)
-    );
-    """
-    execute_query(query_penalties)
-
     # Создание таблицы encouragements (поощерения)
     query_encouragements = """
     CREATE TABLE IF NOT EXISTS encouragements (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id INTEGER NOT NULL,
-        date TEXT NOT NULL,
         encouragement_type TEXT NOT NULL,
-        issued_by TEXT NOT NULL,
         reason TEXT NOT NULL,
+        issued_by TEXT NOT NULL,
+        date TEXT NOT NULL,
+        order_number TEXT NOT NULL,
         FOREIGN KEY (student_id) REFERENCES students (id)
     );
     """
     execute_query(query_encouragements)
+
+    # Создание таблицы penalties (взыскания)
+    query_penalties = """
+    CREATE TABLE IF NOT EXISTS penalties (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        penalty_type TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        date_reason TEXT NOT NULL,
+        issued_by TEXT NOT NULL,
+        date TEXT NOT NULL,
+        order_number TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_penalties)
 
     # Создание таблицы position_history (история изменений должностей)
     query_position_history = """
@@ -696,18 +699,34 @@ def get_students():
     query = "SELECT id, o_surname, o_name, o_lastname, o_course, o_group_name FROM students"
     return execute_query(query, fetch=True)
 
-# Добавление взыскания
-def add_penalty(student_id, date, penalty_type, issued_by, reason):
+# Добавление поощрения
+def add_encouragement(student_id, encouragement_type, reason, issued_by, date_obj, order_number):
     query = """
-    INSERT INTO penalties (student_id, date, penalty_type, issued_by, reason)
+    INSERT INTO encouragements (student_id, encouragement_type, reason, issued_by, date, order_number)
     VALUES (?, ?, ?, ?, ?)
     """
-    execute_query(query, (student_id, date, penalty_type, issued_by, reason))
+    execute_query(query, (student_id, encouragement_type, reason, issued_by, date_obj, order_number))
+
+# Получение всех поощерений для студента
+def get_encouragements_by_student(student_id):
+    query = """
+    SELECT encouragement_type, reason, issued_by, date, order_number FROM encouragements
+    WHERE student_id = ?
+    """
+    return execute_query(query, (student_id,), fetch=True)
+
+# Добавление взыскания
+def add_penalty(student_id, penalty_type, reason, date_reason, issued_by, date_obj, order_number):
+    query = """
+    INSERT INTO penalties (student_id, penalty_type, reason, date_reason, issued_by, date, order_number)
+    VALUES (?, ?, ?, ?, ?)
+    """
+    execute_query(query, (student_id, penalty_type, reason, date_reason, issued_by, date_obj, order_number))
 
 # Получение всех взысканий для студента
 def get_penalties_by_student(student_id):
     query = """
-    SELECT date, penalty_type, issued_by, reason FROM penalties
+    SELECT penalty_type, reason, date_reason, issued_by, date, order_number FROM penalties
     WHERE student_id = ?
     """
     return execute_query(query, (student_id,), fetch=True)

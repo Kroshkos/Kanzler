@@ -4,7 +4,7 @@ from tkinter import filedialog
 from tkinter import Tk
 from openpyxl.utils import get_column_letter
 from datetime import datetime, timedelta
-from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part
+from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part
 
 class LoginPage(ft.Column):
     def __init__(self, page):
@@ -319,6 +319,7 @@ class KadriWorkPage(ft.Column):
         self.page = page
         self.add_student_button = ft.ElevatedButton("Добавить курсанта", width=300, on_click=self.add_student_click)
         self.show_students_button = ft.ElevatedButton("Показать курсанта", width=300, on_click=self.show_students_click)
+        self.add_encouragement_button = ft.ElevatedButton("Добавить поощрение", width=300, on_click=self.encouragement_click)
         self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", width=300, on_click=self.penalty_click)
         self.change_position_button = ft.ElevatedButton("Изменить должность", width=300, on_click=self.go_to_position_change_page)
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
@@ -334,6 +335,7 @@ class KadriWorkPage(ft.Column):
             ft.Text("Кадровая работа", size=20, weight="bold"),
             self.add_student_button,
             self.show_students_button,
+            self.add_encouragement_button,
             self.add_penalty_button,
             self.change_position_button,
             self.back_button
@@ -349,6 +351,12 @@ class KadriWorkPage(ft.Column):
     def show_students_click(self, e):
         self.page.controls.clear()
         self.page.add(ShowStudentsPage(self.page))
+        self.page.update()
+
+    # Обработчик нажатия кнопки "Добавить поощрение"
+    def encouragement_click(self, e):
+        self.page.controls.clear()
+        self.page.add(EncouragementWorkPage(self.page))
         self.page.update()
 
     # Обработчик нажатия кнопки "Добавить взыскание"
@@ -1513,6 +1521,207 @@ class ShowStudentsPage(ft.Column):
         self.page.add(KadriWorkPage(self.page))
         self.page.update()
 
+class EncouragementWorkPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.scroll = True
+        self.expand = True
+
+        # Поле для ввода ФИО курсанта с автодополнением
+        self.student_search_field = ft.TextField(
+            label="Введите ФИО курсанта",
+            width=500,
+            on_change=self.update_student_dropdown
+        )
+        # Выпадающий список для отображения найденных курсантов
+        self.student_dropdown = ft.Dropdown(
+            width=500,
+            options=[],
+            visible=False,
+            on_change=self.select_student
+        )
+        self.encouragement_type_field = ft.Dropdown(
+            label="Тип поощерения",
+            options=[
+                ft.dropdown.Option("Благодароность"),
+                ft.dropdown.Option("Одобрительное похлопавание по плечу"),
+                ft.dropdown.Option("")
+            ],
+            width=500
+        )
+        self.reason_field = ft.TextField(label="За что", width=500)
+        self.issued_by_field = ft.Dropdown(
+            label="От кого",
+            options= [
+                ft.dropdown.Option("Начальника академии"),
+                ft.dropdown.Option("Заместителя начальника академии"),
+                ft.dropdown.Option("Начальника факультета"),
+                ft.dropdown.Option("Заместителя начальника факультета"),
+                ft.dropdown.Option("Начальника курса")
+            ],
+            width=500
+        )
+        self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=245)
+        self.order_number_field = ft.TextField(label="Номер приказа", width=250)
+
+        self.date_order_number_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
+
+        # Кнопка для добавления поощерения
+        self.add_penalty_button = ft.ElevatedButton("Добавить поощерение", on_click=self.add_penalty_click)
+
+        # Таблица для отображения поощерений
+        self.penalties_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("Вид поощерения")),
+                ft.DataColumn(ft.Text("За что")),
+                ft.DataColumn(ft.Text("От кого")),
+                ft.DataColumn(ft.Text("Дата")),
+                ft.DataColumn(ft.Text("Номер приказа")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка для возврата на главную страницу
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        self.controls = [
+            ft.Text("Добавление поощерения", size=20, weight="bold"),
+            self.student_search_field,
+            self.student_dropdown,
+            self.encouragement_type_field,
+            self.reason_field,
+            self.issued_by_field,
+            self.date_order_number_field,
+            self.add_penalty_button,
+            ft.Divider(),
+            self.penalties_table,
+            self.back_button
+        ]
+
+        # Переменная для хранения выбранного курсанта
+        self.selected_student_id = None
+
+    def update_student_dropdown(self, e):
+        search_text = self.student_search_field.value.strip()
+        if search_text:
+            # Ищем курсантов по части ФИО
+            students = search_students_by_name_part(search_text)
+            if students:
+                # Обновляем опции выпадающего списка
+                self.student_dropdown.options = [
+                    ft.dropdown.Option(
+                        text=f"{student[1]} {student[2]} {student[3]}",
+                        key=str(student[0])  # Используем ID курсанта как ключ
+                    )
+                    for student in students
+                ]
+                self.student_dropdown.visible = True  # Показываем выпадающий список
+            else:
+                self.student_dropdown.options = []
+                self.student_dropdown.visible = False  # Скрываем выпадающий список, если нет результатов
+        else:
+            # Если поле поиска пустое, очищаем список и скрываем его
+            self.student_dropdown.options = []
+            self.student_dropdown.visible = False
+
+        self.page.update()
+
+    def select_student(self, e):
+        # Получаем выбранного курсанта из выпадающего списка
+        selected_student_key = self.student_dropdown.value
+        if selected_student_key:
+            self.selected_student_id = int(selected_student_key)
+            # Обновляем поле ввода текстом выбранного курсанта
+            selected_student_text = next(
+                option.text for option in self.student_dropdown.options
+                if option.key == selected_student_key
+            )
+            self.student_search_field.value = selected_student_text
+            self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
+
+            # Обновляем таблицу с поощерениями для выбранного курсанта
+            self.update_penalties_table(self.selected_student_id)
+
+            # Показываем сообщение о выборе курсанта
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def add_penalty_click(self, e):
+        if not self.selected_student_id:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        encouragement_type = self.encouragement_type_field.value
+        reason = self.reason_field.value
+        issued_by = self.issued_by_field.value
+        date_str = self.date_field.value
+        order_number = self.order_number_field.value
+
+
+        if not date_str or not encouragement_type or not issued_by or not reason:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
+        try:
+            date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+
+        # Добавляем поощерение в базу данных
+        add_encouragement(self.selected_student_id, encouragement_type, reason, issued_by, date_obj, order_number)
+
+        # Обновляем таблицу с поощерениями
+        self.update_encouragements_table(self.selected_student_id)
+
+        # Очищаем поля ввода
+        self.encouragement_type_field.value = ""
+        self.reason_field.value = ""
+        self.issued_by_field.value = ""
+        self.date_field.value = ""
+        self.order_number_field.value = ""
+
+        self.page.snack_bar = ft.SnackBar(content=ft.Text("Поощерение успешно добавлено"))
+        self.page.snack_bar.open = True
+        self.page.update()
+
+    def update_encouragements_table(self, student_id):
+        # Получаем поощерения для выбранного курсанта
+        penalties = get_encouragements_by_student(student_id)
+
+        # Очищаем таблицу и добавляем взыскания
+        self.penalties_table.rows = []
+        for penalty in penalties:
+            # Преобразуем дату из ГГГГ-ММ-ДД в ДД.ММ.ГГГГ для отображения
+            date_display = datetime.strptime(penalty[3], "%Y-%m-%d").strftime("%d.%m.%Y")
+            self.penalties_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(penalty[0])),  # Тип взыскания
+                        ft.DataCell(ft.Text(penalty[1])),  # За что
+                        ft.DataCell(ft.Text(penalty[2])),  # От кого
+                        ft.DataCell(ft.Text(date_display)),  # Дата
+                        ft.DataCell(ft.Text(penalty[4])),  # Номер приказа
+                    ]
+                )
+            )
+
+        self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(KadriWorkPage(self.page))
+        self.page.update()
+
 class PenaltyWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
@@ -1523,51 +1732,54 @@ class PenaltyWorkPage(ft.Column):
         # Поле для ввода ФИО курсанта с автодополнением
         self.student_search_field = ft.TextField(
             label="Введите ФИО курсанта",
-            width=300,
+            width=500,
             on_change=self.update_student_dropdown
         )
 
         # Выпадающий список для отображения найденных курсантов
         self.student_dropdown = ft.Dropdown(
-            width=300,
+            width=500,
             options=[],
             visible=False,
             on_change=self.select_student
         )
 
         # Поля для ввода данных о взыскании
-        self.date_field = ft.TextField(label="Дата (ДД.ММ.ГГГГ)", width=300)
         self.penalty_type_field = ft.Dropdown(
-            label="Тип взыскания", 
+            label="Вид взыскания", 
             options=[
                 ft.dropdown.Option("Грубый дисциплинарный проступок"),
                 ft.dropdown.Option("Строгий выговор"),
                 ft.dropdown.Option("Выговор")
             ],
-            width=300)
-
+            width=500)
+        self.reason_field = ft.TextField(label="Основание применения взскания", width=500)
+        self.date_reason_field = ft.TextField(label="Когда совершен проступок(ДД.ММ.ГГГГ)", width=500)
         self.issued_by_field = ft.Dropdown(
-            label="От кого",
+            label="Кем применено",
             options= [
-                ft.dropdown.Option("Начальника академии"),
-                ft.dropdown.Option("Заместителя начальника академии"),
-                ft.dropdown.Option("Начальника факультета"),
-                ft.dropdown.Option("Заместителя начальника факультета"),
-                ft.dropdown.Option("Начальника курса")
+                ft.dropdown.Option("Начальник академии"),
+                ft.dropdown.Option("Заместитель начальника академии"),
+                ft.dropdown.Option("Начальник факультета"),
+                ft.dropdown.Option("Заместитель начальника факультета"),
+                ft.dropdown.Option("Начальник курса")
             ],
-            width=300)
-        self.reason_field = ft.TextField(label="За что", width=300)
-
+            width=500)
+        self.date_field = ft.TextField(label="Дата применения (ДД.ММ.ГГГГ)", width=245)
+        self.order_number_field = ft.TextField(label="Номер приказа", width=250)
+        self.date_order_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
         # Кнопка для добавления взыскания
         self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.add_penalty_click)
 
         # Таблица для отображения взысканий
         self.penalties_table = ft.DataTable(
             columns=[
-                ft.DataColumn(ft.Text("Дата")),
-                ft.DataColumn(ft.Text("Тип взыскания")),
-                ft.DataColumn(ft.Text("От кого")),
-                ft.DataColumn(ft.Text("За что")),
+                ft.DataColumn(ft.Text("Вид взыскания")),
+                ft.DataColumn(ft.Text("Основание применения взыскания")),
+                ft.DataColumn(ft.Text("Когда совершен проступок")),
+                ft.DataColumn(ft.Text("Кем применено")),
+                ft.DataColumn(ft.Text("Дата применения")),
+                ft.DataColumn(ft.Text("Номер приказа")),
             ],
             rows=[]
         )
@@ -1576,13 +1788,14 @@ class PenaltyWorkPage(ft.Column):
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         self.controls = [
-            ft.Text("Военно-политическая работа", size=20, weight="bold"),
+            ft.Text("Добавление взысканий", size=20, weight="bold"),
             self.student_search_field,
             self.student_dropdown,
-            self.date_field,
             self.penalty_type_field,
-            self.issued_by_field,
             self.reason_field,
+            self.date_reason_field,
+            self.issued_by_field,
+            self.date_order_field,
             self.add_penalty_button,
             ft.Divider(),
             self.penalties_table,
@@ -1645,10 +1858,13 @@ class PenaltyWorkPage(ft.Column):
             self.page.update()
             return
 
-        date_str = self.date_field.value
+        
         penalty_type = self.penalty_type_field.value
-        issued_by = self.issued_by_field.value
         reason = self.reason_field.value
+        date_reason = self.date_reason_field.value
+        issued_by = self.issued_by_field.value
+        date_str = self.date_field.value
+        order_number = self.order_number_field.value
 
         if not date_str or not penalty_type or not issued_by or not reason:
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
@@ -1666,16 +1882,18 @@ class PenaltyWorkPage(ft.Column):
             return
 
         # Добавляем взыскание в базу данных
-        add_penalty(self.selected_student_id, date_obj, penalty_type, issued_by, reason)
+        add_penalty(self.selected_student_id, penalty_type, reason, date_reason, issued_by, date_obj, order_number)
 
         # Обновляем таблицу с взысканиями
         self.update_penalties_table(self.selected_student_id)
 
         # Очищаем поля ввода
-        self.date_field.value = ""
         self.penalty_type_field.value = ""
-        self.issued_by_field.value = ""
         self.reason_field.value = ""
+        self.date_reason_field.value = ""
+        self.issued_by_field.value = ""
+        self.date_field.value = ""
+        self.order_number_field.value = ""
 
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Взыскание успешно добавлено"))
         self.page.snack_bar.open = True
@@ -1689,14 +1907,17 @@ class PenaltyWorkPage(ft.Column):
         self.penalties_table.rows = []
         for penalty in penalties:
             # Преобразуем дату из ГГГГ-ММ-ДД в ДД.ММ.ГГГГ для отображения
-            date_display = datetime.strptime(penalty[0], "%Y-%m-%d").strftime("%d.%m.%Y")
+            date = datetime.strptime(penalty[4], "%Y-%m-%d").strftime("%d.%m.%Y")
+            date_reason = datetime.strptime(penalty[2], "%Y-%m-%d").strftime("%d.%m.%Y")
             self.penalties_table.rows.append(
                 ft.DataRow(
                     cells=[
-                        ft.DataCell(ft.Text(date_display)),  # Дата
-                        ft.DataCell(ft.Text(penalty[1])),  # Тип взыскания
-                        ft.DataCell(ft.Text(penalty[2])),  # От кого
-                        ft.DataCell(ft.Text(penalty[3])),  # За что
+                        ft.DataCell(ft.Text(penalty[0])),
+                        ft.DataCell(ft.Text(penalty[1])),
+                        ft.DataCell(ft.Text(date_reason)),
+                        ft.DataCell(ft.Text(penalty[3])),
+                        ft.DataCell(ft.Text(date)),
+                        ft.DataCell(ft.Text(penalty[5])),
                     ]
                 )
             )
@@ -2440,7 +2661,7 @@ class PremiaWorkPage(ft.Column):
 
             # Получаем взыскания для курсанта за выбранный период
             penalties_query = """
-            SELECT date, penalty_type, issued_by 
+            SELECT penalty_type, issued_by, date
             FROM penalties 
             WHERE student_id = ? 
             AND date BETWEEN ? AND ?
@@ -2448,7 +2669,7 @@ class PremiaWorkPage(ft.Column):
             penalties = execute_query(penalties_query, (student_id, start_date, end_date), fetch=True)
 
             # Формируем текст с выговорами
-            penalty_text = ", ".join([f"{p[1]} от {p[2]} (от {datetime.strptime(p[0], '%Y-%m-%d').strftime('%d.%m.%Y')})" for p in penalties]) if penalties else "Нет"
+            penalty_text = ", ".join([f"{p[0]} от {p[1]} (от {datetime.strptime(p[2], '%Y-%m-%d').strftime('%d.%m.%Y')})" for p in penalties]) if penalties else "Нет"
 
             # Получаем результаты сессии для выбранного семестра, учитывая только последнюю оценку по каждому предмету
             session_query = """
