@@ -48,6 +48,7 @@ def init_db():
         kontact_residential_address TEXT,
         kontact_number TEXT,
         kontact_email TEXT,
+        o_photo TEXT,
         ld_passport_series INTEGER,
         ld_passport_number INTEGER,
         ld_passport_date_given TEXT,
@@ -161,10 +162,12 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         group_name TEXT NOT NULL,
         subject TEXT NOT NULL,
+        type_exam TEXT NOT NULL,
         date TEXT NOT NULL,
         statement_number TEXT NOT NULL,
         statement_tip TEXT NOT NULL,
         student_id INTEGER NOT NULL,
+        allowance TEXT NOT NULL,
         attendance TEXT NOT NULL,
         grade TEXT NOT NULL,
         semester TEXT NOT NULL,  -- Добавляем поле для семестра
@@ -210,13 +213,27 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id INTEGER NOT NULL,
         position TEXT NOT NULL,
-        date TEXT NOT NULL,
         assigned_by TEXT NOT NULL,
+        date TEXT NOT NULL,
         order_number TEXT NOT NULL,
         FOREIGN KEY (student_id) REFERENCES students (id)
     );
     """
     execute_query(query_position_history)
+
+    # Создание таблицы rank_history (история изменений должностей)
+    query_rank_history = """
+    CREATE TABLE IF NOT EXISTS rank_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        rank TEXT NOT NULL,
+        assigned_by TEXT NOT NULL,
+        date TEXT NOT NULL,
+        order_number TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students (id)
+    );
+    """
+    execute_query(query_rank_history)
 
     # Создание таблицы subjects (учебные предметы)
     query_subjects = """
@@ -332,7 +349,8 @@ def add_student(student_data):
             o_sociometric_indicators,
             kontact_residential_address,
             kontact_number, 
-            kontact_email, 
+            kontact_email,
+            o_photo,
             ld_passport_series, 
             ld_passport_number, 
             ld_passport_date_given,
@@ -540,6 +558,7 @@ def add_student(student_data):
             ?, 
             ?, 
             ?, 
+            ?, 
             ?
         );
         """
@@ -567,6 +586,7 @@ def add_student(student_data):
             student_data["kontact_residential_address"], 
             student_data["kontact_number"],
             student_data["kontact_email"], 
+            student_data["o_photo"],
             student_data["ld_passport_series"], 
             student_data["ld_passport_number"],
             student_data["ld_passport_date_given"], 
@@ -667,18 +687,32 @@ def add_student(student_data):
         
         if student_data.get("ld_vb_post_post"):
             position_query = """
-            INSERT INTO position_history (student_id, position, date, assigned_by, order_number)
+            INSERT INTO position_history (student_id, position, assigned_by, date, order_number)
             VALUES (?, ?, ?, ?, ?)
             """
             position_params = (
                 student_id,
                 student_data["ld_vb_post_post"],  # Должность
-                student_data["ld_vb_post_date_assigned"],  # Дата назначения
                 student_data["ld_vb_post_assigned"],  # Кем назначен
+                student_data["ld_vb_post_date_assigned"],  # Дата назначения
                 student_data["ld_vb_post_number_order"]  # Номер приказа
             )
             cursor.execute(position_query, position_params)
 
+        if student_data.get("ld_vb_rank_rank"):
+            rank_query = """
+            INSERT INTO rank_history (student_id, rank, assigned_by, date, order_number)
+            VALUES (?, ?, ?, ?, ?)
+            """
+            rank_params = (
+                student_id,
+                student_data["ld_vb_rank_rank"],  # Звание
+                student_data["ld_vb_rank_assigned"],  # Кем назначен
+                student_data["ld_vb_rank_date_assigned"],  # Дата назначения
+                student_data["ld_vb_rank_number_order"]  # Номер приказа
+            )
+            cursor.execute(rank_query, rank_params)
+            
         conn.commit()
 
     except Exception as e:
@@ -703,7 +737,7 @@ def get_students():
 def add_encouragement(student_id, encouragement_type, reason, issued_by, date_obj, order_number):
     query = """
     INSERT INTO encouragements (student_id, encouragement_type, reason, issued_by, date, order_number)
-    VALUES (?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?)
     """
     execute_query(query, (student_id, encouragement_type, reason, issued_by, date_obj, order_number))
 
@@ -719,7 +753,7 @@ def get_encouragements_by_student(student_id):
 def add_penalty(student_id, penalty_type, reason, date_reason, issued_by, date_obj, order_number):
     query = """
     INSERT INTO penalties (student_id, penalty_type, reason, date_reason, issued_by, date, order_number)
-    VALUES (?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     """
     execute_query(query, (student_id, penalty_type, reason, date_reason, issued_by, date_obj, order_number))
 
