@@ -3215,10 +3215,12 @@ class PersonalFilePage(ft.Column):
         # Кнопка для возврата на главную страницу
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
+        # Определяем порядок элементов, как в примере
         self.controls = [
             ft.Text("Личное дело курсанта", size=20, weight="bold"),
             self.student_search_field,
             self.student_dropdown,
+            ft.Divider(),  # Добавляем разделитель
             self.student_info_container,
             self.back_button
         ]
@@ -3288,187 +3290,200 @@ class PersonalFilePage(ft.Column):
                 ft.Text("ЛИЧНОЕ ДЕЛО", size=20, weight="bold", text_align="center")
             )
 
-
+            # Функция для проверки корректности base64
             def is_valid_base64(base64_string):
-                """
-                Проверяет, является ли строка корректной base64.
-                """
                 try:
-                    # Пробуем декодировать строку
                     base64.b64decode(base64_string, validate=True)
                     return True
                 except (base64.binascii.Error, ValueError):
                     return False
 
+            # Функция для исправления padding в base64
             def fix_base64_padding(base64_string):
-                """
-                Добавляет недостающие символы '=' для корректной длины base64.
-                """
                 padding = len(base64_string) % 4
                 if padding:
                     base64_string += '=' * (4 - padding)
                 return base64_string
 
-            # Ваш код с добавленными проверками
+            # Создаем контейнер для фотографии
+            photo_container = ft.Column()
+
+            # Проверяем и добавляем фотографию
             if student_data[24]:  # Предполагаем, что photo_base64 находится в 23-м столбце
                 base64_string = student_data[24].strip()  # Удаляем лишние пробелы и переносы
 
-                # Проверяем, является ли строка корректной base64
                 if is_valid_base64(base64_string):
-                    # Если строка корректна, добавляем изображение
-                    self.student_info_container.controls.append(
+                    photo_container.controls.append(
                         ft.Image(
-                            src_base64=base64_string,  # Используем Base64 для фотографии
-                            width=150,
-                            height=150,
+                            src_base64=base64_string,
+                            width=300,
+                            height=400,
                             fit=ft.ImageFit.COVER,
                             border_radius=10,
                         )
                     )
                 else:
-                    # Если строка некорректна, пытаемся исправить padding
                     base64_string = fix_base64_padding(base64_string)
                     if is_valid_base64(base64_string):
-                        # Если после исправления строка корректна, добавляем изображение
-                        self.student_info_container.controls.append(
+                        photo_container.controls.append(
                             ft.Image(
-                                src_base64=base64_string,  # Используем Base64 для фотографии
-                                width=150,
-                                height=150,
+                                src_base64=base64_string,
+                                width=300,
+                                height=400,
                                 fit=ft.ImageFit.COVER,
                                 border_radius=10,
                             )
                         )
                     else:
-                        # Если строка всё ещё некорректна, выводим сообщение об ошибке
-                        self.student_info_container.controls.append(
+                        photo_container.controls.append(
                             ft.Text("Ошибка: некорректный формат изображения", color="red")
                         )
             else:
-                # Если данные о фотографии отсутствуют, выводим сообщение
-                self.student_info_container.controls.append(
+                photo_container.controls.append(
                     ft.Text("Фотография отсутствует", color="gray")
                 )
 
-            # Добавляем карточку с основными данными
-            self.student_info_container.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        content=ft.Column(
-                            [
-                                ft.Text("Основные данные", size=18, weight="bold"),
-                                ft.DataTable(
-                                    columns=[
-                                        ft.DataColumn(ft.Text("Поле", weight="bold")),
-                                        ft.DataColumn(ft.Text("Значение", weight="bold")),
-                                    ],
-                                    rows=[
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Фамилия:")),
-                                                ft.DataCell(ft.Text(student_data[1])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Имя:")),
-                                                ft.DataCell(ft.Text(student_data[2])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Отчество:")),
-                                                ft.DataCell(ft.Text(student_data[3])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Группа:")),
-                                                ft.DataCell(ft.Text(student_data[5])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Курс:")),
-                                                ft.DataCell(ft.Text(student_data[4])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Дата рождения:")),
-                                                ft.DataCell(ft.Text(student_data[8])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Место рождения:")),
-                                                ft.DataCell(ft.Text(student_data[9])),
-                                            ]
-                                        ),
-                                    ],
-                                ),
-                            ],
-                            spacing=10,
-                        ),
-                        padding=10,
+            # Карточка с основными данными
+            basic_data_card = ft.Card(
+                content=ft.Container(
+                    content=ft.Column(
+                        [
+                            ft.Text("Основные данные", size=18, weight="bold"),
+                            ft.DataTable(
+                                columns=[
+                                    ft.DataColumn(ft.Text("Поле", weight="bold")),
+                                    ft.DataColumn(ft.Text("Значение", weight="bold")),
+                                ],
+                                rows=[
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Фамилия:")),
+                                            ft.DataCell(ft.Text(student_data[1])),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Имя:")),
+                                            ft.DataCell(ft.Text(student_data[2])),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Отчество:")),
+                                            ft.DataCell(ft.Text(student_data[3])),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Должность:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Воинское звание:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Учебная группа:")),
+                                            ft.DataCell(ft.Text(student_data[5])),
+                                        ]
+                                    ),
+                                ],
+                            ),
+                        ],
+                        spacing=10,
                     ),
-                    elevation=5,
-                    margin=10,
-                )
+                    padding=10,
+                ),
+                elevation=5,
+                margin=10,
             )
 
-            # Добавляем карточку "Социальный портрет"
-            self.student_info_container.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        content=ft.Column(
-                            [
-                                ft.Text("Социальный портрет", size=18, weight="bold"),
-                                ft.DataTable(
-                                    columns=[
-                                        ft.DataColumn(ft.Text("Поле", weight="bold")),
-                                        ft.DataColumn(ft.Text("Значение", weight="bold")),
-                                    ],
-                                    rows=[
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Социальное происхождение:")),
-                                                ft.DataCell(ft.Text(student_data[105])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Состав семьи:")),
-                                                ft.DataCell(ft.Text(student_data[106])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Количество детей:")),
-                                                ft.DataCell(ft.Text(student_data[107])),
-                                            ]
-                                        ),
-                                        ft.DataRow(
-                                            cells=[
-                                                ft.DataCell(ft.Text("Неблагополучные родственники:")),
-                                                ft.DataCell(ft.Text(student_data[108])),
-                                            ]
-                                        ),
-                                    ],
-                                ),
-                            ],
-                            spacing=10,
-                        ),
-                        padding=10,
+            reiting_card = ft.Card(
+                content=ft.Container(
+                    content=ft.Column(
+                        [
+                            ft.DataTable(
+                                columns=[
+                                    ft.DataColumn(ft.Text("Поле", weight="bold")),
+                                    ft.DataColumn(ft.Text("Значение", weight="bold")),
+                                ],
+                                rows=[
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Рейтинг:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Позиция в рейтинге:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Средний балл:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Личная дисциплина:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                    ft.DataRow(
+                                        cells=[
+                                            ft.DataCell(ft.Text("Наличие академических\nзадолжностей:")),
+                                            ft.DataCell(ft.Text("Значение")),
+                                        ]
+                                    ),
+                                ],
+                            ),
+                        ],
+                        spacing=10,
                     ),
-                    elevation=5,
-                    margin=10,
-                )
+                    padding=10,
+                ),
+                elevation=5,
+                margin=10,
             )
 
-            # Добавляем карточку "Участие в жизни курса, факультета, академии"
-            self.student_info_container.controls.append(
-                ft.Card(
+            button_card =ft.Container(
+                    content=ft.Column(
+                        [
+                            ft.ElevatedButton("Оценка успеваемости", height=55, width=270),
+                            ft.ElevatedButton("Состояние личной дисциплины", height=55, width=270),
+                            ft.ElevatedButton("Командно - методические навыки", height=55, width=270),
+                            ft.ElevatedButton("Научная деятельность", height=55, width=270),
+                            ft.ElevatedButton("Физическая подготовленность", height=55, width=270),
+
+                        ],
+                        spacing=10,
+                    ),
+                    padding=10,
+                )
+
+            button_botom_card =ft.Container(
+                    content=ft.Column(
+                        [
+                            ft.ElevatedButton("Социальный портрет", height=55, width=270),
+                            ft.ElevatedButton("Данные документов", height=55, width=270),
+                            ft.ElevatedButton("Данные родителей, родственников", height=55, width=270),
+                            ft.ElevatedButton("Грубые дисциплинарные проступки, травмы", height=55, width=270),
+                            ft.ElevatedButton("Справка - объективка", height=55, width=270),
+
+                        ],
+                        spacing=10,
+                    ),
+                    padding=10,
+                )
+            
+            ac_life_card = ft.Card(
                     content=ft.Container(
                         content=ft.Column(
                             [
@@ -3483,7 +3498,37 @@ class PersonalFilePage(ft.Column):
                     elevation=5,
                     margin=10,
                 )
+
+            row1_layout = ft.Row(
+                controls=[
+                    basic_data_card,
+                    photo_container,
+                    reiting_card,
+                    button_card,
+                ],
+                spacing=20,
+                alignment=ft.MainAxisAlignment.CENTER,
             )
+
+            row2_layout = ft.Row(
+                controls = [
+                    button_botom_card,
+                    ac_life_card,
+                ],
+                spacing=20,
+                alignment=ft.MainAxisAlignment.CENTER,
+            )
+
+            all_row_layout = ft.Row(
+                controls = [
+                    row1_layout,
+                    row2_layout,
+                ],
+                spacing=20,
+                alignment=ft.MainAxisAlignment.CENTER,
+            )
+            
+            self.student_info_container.controls.append(all_row_layout)
 
         self.page.update()
 
