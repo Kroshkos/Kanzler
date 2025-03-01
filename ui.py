@@ -7,57 +7,58 @@ import shutil
 import base64
 from openpyxl.utils import get_column_letter
 from datetime import datetime, timedelta
-from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part
+from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part, log_action, get_users, add_user, update_user_role, delete_user, get_logs
 
 class LoginPage(ft.Column):
     def __init__(self, page):
-        super().__init__()
+        super().__init__(
+            alignment=ft.MainAxisAlignment.CENTER,       # Вертикальное выравнивание по центру
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,  # Горизонтальное выравнивание по центру
+            expand=True                                  # Растягиваем столбец на всю страницу
+        )
         self.page = page
         self.username = ft.TextField(label="Имя пользователя", width=300)
         self.password = ft.TextField(label="Пароль", width=300, password=True)
         self.login_button = ft.ElevatedButton("Войти", on_click=self.login_click)
         self.error_text = ft.Text(color="red")
-
-        if self.page is None:
-            raise ValueError("Page is null")
-        if self.username is None:
-            raise ValueError("Username is null")
-        if self.password is None:
-            raise ValueError("Password is null")
-        if self.login_button is None:
-            raise ValueError("Login button is null")
-        if self.error_text is None:
-            raise ValueError("Error text is null")
-
+        
+        # Оборачиваем элементы в контейнер для дополнительного контроля выравнивания
         self.controls = [
-            ft.Text("Вход в систему", size=20, weight="bold"),
-            self.username,
-            self.password,
-            self.login_button,
-            self.error_text
+            ft.Container(
+                content=ft.Column(
+                    controls=[
+                        ft.Text("Вход в систему", size=20, weight="bold"),
+                        self.username,
+                        self.password,
+                        self.login_button,
+                        self.error_text
+                    ],
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=10
+                ),
+                padding=20
+            )
         ]
 
-    # Обработчик нажатия кнопки "Войти"
     def login_click(self, e):
-        try:
-            username = self.username.value.strip() if self.username and self.username.value else None
-            password = self.password.value.strip() if self.password and self.password.value else None
-
-            if not username or not password:
-                self.error_text.value = "Заполните все поля"
+        username = self.username.value.strip()
+        password = self.password.value.strip()
+        if not username or not password:
+            self.error_text.value = "Заполните все поля"
+        else:
+            user = check_user(username, password)
+            if user:
+                user_id, username, _, role = user[0]
+                self.page.session.set("user_id", user_id)
+                self.page.session.set("username", username)
+                self.page.session.set("role", role)
+                log_action(username, "Вход в систему")
+                self.page.controls.clear()
+                self.page.add(KantslerApp(self.page))
             else:
-                user = check_user(username, password)
-                if user:
-                    self.page.controls.clear()
-                    #self.page.add(SearchPage(self.page))
-                    self.page.add(KantslerApp(self.page))
-                else:
-                    self.error_text.value = "Неверное имя пользователя или пароль"
-
-            self.page.update()
-        except Exception as ex:
-            self.error_text.value = f"Произошла ошибка: {ex}"
-            self.page.update()
+                self.error_text.value = "Неверное имя пользователя или пароль"
+        self.page.update()
 
 class KantslerApp(ft.Column):
     def __init__(self, page):
@@ -65,12 +66,16 @@ class KantslerApp(ft.Column):
         if page is None:
             raise ValueError("Page is null")
         self.page = page
+        self.username = self.page.session.get("username")
+        
+        # Кнопки основного меню
         self.search_button = ft.ElevatedButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
         self.kadri_button = ft.ElevatedButton("Кадровая работа", width=300, on_click=self.kadri_work_click)
         self.studi_button = ft.ElevatedButton("Учебная работа", width=300, on_click=self.studi_work_click)
         self.vpr_button = ft.ElevatedButton("Военно-политическая работа", width=300, on_click=self.vpr_click)
         self.premia_button = ft.ElevatedButton("Премии", width=300, on_click=self.premia_click)
         self.personal_file_button = ft.ElevatedButton("Личное дело", width=300, on_click=self.personal_file_click)
+        self.logout_button = ft.ElevatedButton("Выход", width=150, on_click=self.logout_click)  # Уменьшаем ширину кнопки "Выход"
 
         if self.kadri_button is None:
             raise ValueError("Kadri button is null")
@@ -79,16 +84,45 @@ class KantslerApp(ft.Column):
         if self.vpr_button is None:
             raise ValueError("Vpr button is null")
 
+        # Основное меню в столбце
+        main_menu = ft.Column(
+            controls=[
+                self.search_button,
+                self.kadri_button,
+                self.studi_button,
+                self.vpr_button,
+                self.premia_button,
+                self.personal_file_button,
+            ],
+            alignment=ft.MainAxisAlignment.START,
+            #horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+        # Заголовок и кнопка "Выход" в строке
+        header_row = ft.Row(
+            controls=[
+                ft.Text("Главное меню", size=20, weight="bold"),
+                ft.Container(expand=True),  # Растягиваемый контейнер для выравнивания кнопки "Выход" вправо
+                self.logout_button,
+            ],
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,  # Распределяем элементы по краям
+        )
+
+        # Инициализация списка controls
         self.controls = [
-            ft.Text("Главное меню", size=20, weight="bold"),
-            self.search_button,
-            self.kadri_button,
-            self.studi_button,
-            self.vpr_button,
-            self.premia_button,
-            self.personal_file_button,
-            ft.Divider()
+            header_row,  # Строка с заголовком и кнопкой "Выход"
+            main_menu,   # Основное меню
+            ft.Divider() # Разделитель
         ]
+
+        # Добавляем кнопки для администратора, если роль соответствует
+        self.role = page.session.get("role")
+        if self.role == "Администратор":
+            self.users_button = ft.ElevatedButton("Пользователи", width=300, on_click=self.users_click)
+            self.logs_button = ft.ElevatedButton("Журнал", width=300, on_click=self.logs_click)
+            self.controls.extend([self.users_button, self.logs_button])
+        
+        self.controls.append(ft.Divider())
 
     # Обработчик нажатия кнопки "Поиск курсантов"
     def go_to_search_page(self, e):
@@ -125,6 +159,261 @@ class KantslerApp(ft.Column):
     def personal_file_click(self, e):
         self.page.controls.clear()
         self.page.add(PersonalFilePage(self.page))
+        self.page.update()
+
+    def users_click(self, e):
+        log_action(self.username, "Переход на страницу управления пользователями")
+        self.page.controls.clear()
+        self.page.add(UsersPage(self.page))
+        self.page.update()
+
+    def logs_click(self, e):
+        log_action(self.username, "Переход на страницу журнала")
+        self.page.controls.clear()
+        self.page.add(LogsPage(self.page))
+        self.page.update()
+    
+    # Обработчик для кнопки выхода
+    def logout_click(self, e):
+        log_action(self.username, "Выход из учетной записи")
+        self.page.session.clear()  # Очищаем сессию
+        self.page.controls.clear()
+        self.page.add(LoginPage(self.page))  # Возвращаемся на страницу входа
+        self.page.update()
+
+class UsersPage(ft.Column):
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.username = self.page.session.get("username")
+        
+        self.new_username = ft.TextField(label="Имя пользователя", width=300)
+        self.new_password = ft.TextField(label="Пароль", width=300, password=True)
+        self.new_role = ft.Dropdown(label="Роль", width=300, options=[
+            ft.dropdown.Option("Администратор"),
+            ft.dropdown.Option("Пользователь")
+        ], value="Пользователь")
+        self.add_user_button = ft.ElevatedButton("Добавить пользователя", on_click=self.add_user_click)
+        
+        self.users_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("ID")),
+                ft.DataColumn(ft.Text("Имя пользователя")),
+                ft.DataColumn(ft.Text("Роль")),
+                ft.DataColumn(ft.Text("Действия")),
+            ],
+            rows=[]
+        )
+        self.load_users()
+        
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        
+        self.controls = [
+            ft.Text("Управление пользователями", size=20, weight="bold"),
+            self.new_username,
+            self.new_password,
+            self.new_role,
+            self.add_user_button,
+            ft.Divider(),
+            self.users_table,
+            self.back_button
+        ]
+
+    def load_users(self):
+        users = get_users()
+        self.users_table.rows = []
+        for user in users:
+            user_id, username, role = user
+            self.users_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(str(user_id))),
+                        ft.DataCell(ft.Text(username)),
+                        ft.DataCell(ft.Text(role)),
+                        ft.DataCell(ft.Row([
+                            ft.ElevatedButton("Изменить роль", data=user_id, on_click=self.change_role_click),
+                            ft.ElevatedButton("Удалить", data=user_id, on_click=self.delete_user_click)
+                        ]))
+                    ]
+                )
+            )
+
+    def add_user_click(self, e):
+        username = self.new_username.value.strip()
+        password = self.new_password.value.strip()
+        role = self.new_role.value
+        if username and password:
+            add_user(username, password, role)
+            log_action(self.page.session.get("username"), f"Добавлен пользователь {username} с ролью {role}")
+            self.load_users()
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь {username} добавлен"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def change_role_click(self, e):
+        user_id = int(e.control.data)
+        new_role = "Администратор" if get_users()[user_id-1][2] == "Пользователь" else "Пользователь"
+        update_user_role(user_id, new_role)
+        log_action(self.page.session.get("username"), f"Изменена роль пользователя с ID {user_id} на {new_role}")
+        self.load_users()
+        self.page.update()
+
+    def delete_user_click(self, e):
+        user_id = int(e.control.data)
+        delete_user(user_id)
+        log_action(self.page.session.get("username"), f"Удален пользователь с ID {user_id}")
+        self.load_users()
+        self.page.update()
+
+    def back_click(self, e):
+        log_action(self.username, "Возврат на главную страницу из управления пользователями")
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
+        self.page.update()
+
+class LogsPage(ft.Column):
+    def __init__(self, page):
+        super().__init__(
+            scroll=ft.ScrollMode.AUTO,  # Включаем прокрутку страницы
+            expand=True                # Растягиваем страницу для корректной прокрутки
+        )
+        self.page = page
+        self.username = self.page.session.get("username")
+
+        # Поле для выбора даты
+        self.date_picker = ft.TextField(
+            label="Выберите дату (ДД.ММ.ГГГГ) или оставьте пустым для всех дат",
+            width=300,
+            on_change=self.filter_logs
+        )
+
+        # Выпадающий список для количества строк
+        self.rows_dropdown = ft.Dropdown(
+            label="Количество строк",
+            width=150,
+            options=[
+                ft.dropdown.Option("10"),
+                ft.dropdown.Option("25"),
+                ft.dropdown.Option("50"),
+                ft.dropdown.Option("100"),
+                ft.dropdown.Option("Все строки"),
+            ],
+            value="10",  # Значение по умолчанию
+            on_change=self.filter_logs
+        )
+
+        # Кнопка для экспорта в txt
+        self.export_button = ft.ElevatedButton("Экспорт в TXT", width=150, on_click=self.export_to_txt)
+
+        # Таблица логов
+        self.logs_table = ft.DataTable(
+            columns=[
+                ft.DataColumn(ft.Text("Дата и время")),
+                ft.DataColumn(ft.Text("Пользователь")),
+                ft.DataColumn(ft.Text("Действие")),
+            ],
+            rows=[]
+        )
+
+        # Кнопка "Назад"
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+
+        # Составляем интерфейс
+        self.controls = [
+            ft.Row(
+                controls=[
+                    ft.Text("Журнал действий", size=20, weight="bold"),
+                    ft.Container(expand=True),  # Для выравнивания элементов справа
+                    self.date_picker,
+                    self.rows_dropdown,
+                    self.export_button
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER
+            ),
+            ft.Divider(),
+            self.logs_table,
+            self.back_button
+        ]
+
+        # Загружаем логи при инициализации
+        self.load_logs()
+
+    def load_logs(self):
+        """Загружает и фильтрует логи в зависимости от выбранной даты и количества строк."""
+        logs = get_logs()
+        self.logs_table.rows = []
+
+        # Фильтрация по дате
+        selected_date = self.date_picker.value.strip()
+        if selected_date:
+            try:
+                # Преобразуем введённую дату в формат для сравнения
+                selected_date = datetime.strptime(selected_date, "%d.%m.%Y").strftime("%Y-%m-%d")
+                logs = [log for log in logs if log[0].startswith(selected_date)]
+            except ValueError:
+                self.page.snack_bar = ft.SnackBar(content=ft.Text("Неверный формат даты. Используйте ДД.ММ.ГГГГ"))
+                self.page.snack_bar.open = True
+                self.page.update()
+                return
+
+        # Ограничение количества строк
+        rows_limit = self.rows_dropdown.value
+        if rows_limit != "Все строки":
+            logs = logs[:int(rows_limit)]
+
+        # Заполняем таблицу
+        for log in logs:
+            timestamp, username, action = log
+            self.logs_table.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(timestamp)),
+                        ft.DataCell(ft.Text(username)),
+                        ft.DataCell(ft.Text(action)),
+                    ]
+                )
+            )
+        self.page.update()
+
+    def filter_logs(self, e):
+        """Обработчик изменения даты или количества строк."""
+        self.load_logs()
+
+    def export_to_txt(self, e):
+        """Экспортирует отображаемые логи в текстовый файл."""
+        from tkinter import filedialog
+        import os
+
+        # Собираем данные из таблицы
+        log_text = "Дата и время\tПользователь\tДействие\n"
+        for row in self.logs_table.rows:
+            timestamp = row.cells[0].content.value
+            username = row.cells[1].content.value
+            action = row.cells[2].content.value
+            log_text += f"{timestamp}\t{username}\t{action}\n"
+
+        # Запрашиваем путь для сохранения файла
+        root = Tk()
+        root.withdraw()
+        root.attributes('-topmost', True)
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".txt",
+            filetypes=[("Text files", "*.txt")],
+            title="Сохранить логи как"
+        )
+
+        if file_path:
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(log_text)
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Логи сохранены в: {file_path}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def back_click(self, e):
+        log_action(self.username, "Возврат на главную страницу из журнала")
+        self.page.controls.clear()
+        self.page.add(KantslerApp(self.page))
         self.page.update()
 
 class SearchPage(ft.Column):
@@ -1399,6 +1688,7 @@ class AddStudentPage(ft.Column):
             }
 
             add_student(student_data)
+            
 
             # Очищаем поля ввода
             self.o_surname.value = ""
@@ -1522,7 +1812,7 @@ class AddStudentPage(ft.Column):
             self.page.snack_bar = ft.SnackBar(content=ft.Text("Курсант успешно добавлен"))
             self.page.snack_bar.open = True
             self.page.update()
-
+            log_action(self.page.session.get("username"), f"Добавлен студент: {student_data['o_surname']} {student_data['o_name']} {student_data['o_lastname']}")
         except Exception as ex:
             self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
             self.page.snack_bar.open = True
@@ -1720,6 +2010,7 @@ class PositionChangePage(ft.Column):
         VALUES (?, ?, ?, ?, ?)
         """
         execute_query(query, (self.selected_student_id, position, assigned_by, date_obj, order_number))
+        log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_position_history_table(self.selected_student_id)
@@ -1888,7 +2179,7 @@ class RankChangePage(ft.Column):
             self.student_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
             # Обновляем таблицу с историей изменений должностей для выбранного курсанта
-            self.update_position_history_table(self.selected_student_id)
+            self.update_rank_history_table(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
             self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
@@ -1924,10 +2215,11 @@ class RankChangePage(ft.Column):
 
         # Добавляем запись об изменении должности в базу данных
         query = """
-        INSERT INTO rank_history (student_id, position, assigned_by, date, order_number)
+        INSERT INTO rank_history (student_id, rank, assigned_by, date, order_number)
         VALUES (?, ?, ?, ?, ?)
         """
         execute_query(query, (self.selected_student_id, rank, assigned_by, date_obj, order_number))
+        log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_rank_history_table(self.selected_student_id)
@@ -2896,7 +3188,7 @@ class SessionResultsPage(ft.Column):
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """
                 execute_query(query, (self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester))
-
+                log_action(self.page.session.get("username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self.page.snack_bar.open = True
         self.page.update()
@@ -3135,7 +3427,7 @@ class PremiaWorkPage(ft.Column):
                     ]
                 )
             )
-
+            log_action(self.page.session.get("username"), f"Созадана премия для курса {course} за семестр {semester} и период {start_date} - {end_date}")
         self.page.update()
 
     def export_to_excel(self, e):

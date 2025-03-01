@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 # Подключение к базе данных SQLite
 def connect_to_db():
@@ -146,15 +147,27 @@ def init_db():
     """
     execute_query(query_students)
 
-    # Создание таблицы users
+    # Обновленная таблица users с полем role
     query_users = """
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT NOT NULL UNIQUE,
-        password TEXT NOT NULL
+        password TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'Пользователь'
     );
     """
     execute_query(query_users)
+
+    # Новая таблица logs для журнала действий
+    query_logs = """
+    CREATE TABLE IF NOT EXISTS logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT NOT NULL,
+        username TEXT NOT NULL,
+        action TEXT NOT NULL
+    );
+    """
+    execute_query(query_logs)
 
    # Создание таблицы session_results
     query_session_results = """
@@ -244,10 +257,46 @@ def init_db():
     """
     execute_query(query_subjects)
 
-    # Добавление тестового пользователя (если его нет)
-    test_user_query = "SELECT * FROM users WHERE username = '1'"
+    # Добавление тестового администратора (если его нет)
+    test_user_query = "SELECT * FROM users WHERE username = 'admin'"
     if not execute_query(test_user_query, fetch=True):
-        execute_query("INSERT INTO users (username, password) VALUES (?, ?)", ("1", "1"))
+        execute_query("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ("admin", "admin", "Администратор"))
+
+# Логирование действия
+def log_action(username, action):
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    query = "INSERT INTO logs (timestamp, username, action) VALUES (?, ?, ?)"
+    execute_query(query, (timestamp, username, action))
+
+# Проверка пользователя с возвратом роли
+def check_user(username, password):
+    query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
+    return execute_query(query, (username, password), fetch=True)
+
+# Добавление нового пользователя
+def add_user(username, password, role="Пользователь"):
+    query = "INSERT INTO users (username, password, role) VALUES (?, ?, ?)"
+    execute_query(query, (username, password, role))
+
+# Удаление пользователя
+def delete_user(user_id):
+    query = "DELETE FROM users WHERE id = ?"
+    execute_query(query, (user_id,))
+
+# Изменение роли пользователя
+def update_user_role(user_id, new_role):
+    query = "UPDATE users SET role = ? WHERE id = ?"
+    execute_query(query, (new_role, user_id))
+
+# Получение списка пользователей
+def get_users():
+    query = "SELECT id, username, role FROM users"
+    return execute_query(query, fetch=True)
+
+# Получение записей журнала
+def get_logs():
+    query = "SELECT timestamp, username, action FROM logs ORDER BY timestamp DESC"
+    return execute_query(query, fetch=True)
 
 def search_students_by_multiple_params(surname=None, name=None, lastname=None, group_name=None, course=None, age=None, gender=None, birthday=None, birthplace=None, citizenship=None, nationality=None, religion=None, marital_status=None, residence=None, bad_habits=None, health_status=None, interests=None, skills=None):
     conn = connect_to_db()
@@ -714,7 +763,6 @@ def add_student(student_data):
             cursor.execute(rank_query, rank_params)
             
         conn.commit()
-
     except Exception as e:
         conn.rollback()
         raise e
@@ -774,9 +822,6 @@ def search_students_by_name_part(name_part):
     return execute_query(query, (name_part, name_part, name_part), fetch=True)
 
 def get_subjects_by_name_part(name_part):
-    """
-    Возвращает список предметов, которые содержат введенный текст.
-    """
     query = "SELECT id, subject_name FROM subjects WHERE subject_name LIKE ?"
     name_part = f"%{name_part}%"  # Добавляем % для поиска по части строки
     return execute_query(query, (name_part,), fetch=True)

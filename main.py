@@ -9,12 +9,12 @@ def main(page: ft.Page):
 
     # Настройка страницы
     page.title = "Канцлер"
-    page.vertical_alignment = ft.MainAxisAlignment.CENTER
-    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+    #page.vertical_alignment = ft.MainAxisAlignment.CENTER
+    #page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.padding = 20
 
     # Отображение страницы входа
     page.add(LoginPage(page))
 
-# Запуск приложения
-ft.app(target=main)
+if __name__ == "__main__":
+    ft.app(target=main)
