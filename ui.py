@@ -740,8 +740,8 @@ class AddStudentPage(ft.Column):
             affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=True,
             maintain_state=True,
-            collapsed_text_color=ft.colors.RED,
-            text_color=ft.colors.RED,
+            collapsed_text_color=ft.Colors.RED,
+            text_color=ft.Colors.RED,
             controls=[
                 ft.Column(
                     controls=[
@@ -819,8 +819,8 @@ class AddStudentPage(ft.Column):
                             title=ft.Text("Дополнительные данные"),
                             affinity=ft.TileAffinity.LEADING,
                             initially_expanded=False,
-                            collapsed_text_color=ft.colors.BLUE,
-                            text_color=ft.colors.BLUE,
+                            collapsed_text_color=ft.Colors.BLUE,
+                            text_color=ft.Colors.BLUE,
                             controls=[
                                 ft.Container(
                                     content=ft.Row(
@@ -923,15 +923,15 @@ class AddStudentPage(ft.Column):
             affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=False,
             maintain_state=True,
-            collapsed_text_color=ft.colors.RED,
-            text_color=ft.colors.RED,
+            collapsed_text_color=ft.Colors.RED,
+            text_color=ft.Colors.RED,
             controls=[
                 ft.ExpansionTile(
                     title=ft.Text("Паспорт"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -969,8 +969,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Военный билет"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1063,8 +1063,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("ИНН"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1081,8 +1081,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("СНИЛС"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1099,8 +1099,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("ОМС"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1117,8 +1117,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Документ об уровне образования"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1176,8 +1176,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Водительское удостоверение"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1207,8 +1207,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Удостоверение ветерана боевых действий"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1231,8 +1231,8 @@ class AddStudentPage(ft.Column):
             affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=False,
             maintain_state=True,
-            collapsed_text_color=ft.colors.RED,
-            text_color=ft.colors.RED,
+            collapsed_text_color=ft.Colors.RED,
+            text_color=ft.Colors.RED,
             controls=[
                 ft.Container(
                     content=ft.Row(
@@ -1296,15 +1296,15 @@ class AddStudentPage(ft.Column):
             affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=False,
             maintain_state=True,
-            collapsed_text_color=ft.colors.RED,
-            text_color=ft.colors.RED,
+            collapsed_text_color=ft.Colors.RED,
+            text_color=ft.Colors.RED,
             controls=[
                 ft.ExpansionTile(
                     title=ft.Text("Общие данные"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1332,8 +1332,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Данные отца"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1385,8 +1385,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Данные матери"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1446,8 +1446,8 @@ class AddStudentPage(ft.Column):
                     title=ft.Text("Другая информация"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
@@ -1476,15 +1476,15 @@ class AddStudentPage(ft.Column):
             affinity=ft.TileAffinity.PLATFORM,
             initially_expanded=False,
             maintain_state=True,
-            collapsed_text_color=ft.colors.RED,
-            text_color=ft.colors.RED,
+            collapsed_text_color=ft.Colors.RED,
+            text_color=ft.Colors.RED,
             controls=[
                 ft.ExpansionTile(
                     title=ft.Text("Баллы при поступлении"),
                     affinity=ft.TileAffinity.LEADING,
                     initially_expanded=False,
-                    collapsed_text_color=ft.colors.BLUE,
-                    text_color=ft.colors.BLUE,
+                    collapsed_text_color=ft.Colors.BLUE,
+                    text_color=ft.Colors.BLUE,
                     controls=[
                         ft.Container(
                             content=ft.Row(
