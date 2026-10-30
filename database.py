@@ -495,6 +495,7 @@ def add_student(student_data):
             rd_mother_number, 
             rd_other_info
         ) VALUES (
+            ?,
             ?, 
             ?, 
             ?, 
@@ -665,7 +666,11 @@ def add_student(student_data):
             student_data["ld_vb_contract_term"], 
             student_data["ld_vb_contract_date"], 
             student_data["ld_vb_contract_number_order"],
-            student_data["ld_vb_period_of_service"],
+            # Поле "срок службы" (ld_vb_period_of_service) отсутствует в форме
+            # добавления курсанта в UI, поэтому берём значение из словаря,
+            # если оно передано, иначе — пустая строка. Это предотвращает
+            # KeyError при сохранении нового курсанта.
+            student_data.get("ld_vb_period_of_service", ""),
             student_data["ld_inn"], 
             student_data["ld_snils"], 
             student_data["ld_oms"],
