@@ -106,3 +106,41 @@ def test_sql_injection_via_repository_api(db, student):
     assert repo.list_students_by_group(evil) == []
     assert repo.count_session_results("А-101", "Химия", "2026-01-01") == 0
     assert repo.count_session_results(evil, "Химия", "2026-01-01") == 1
+
+
+def test_add_student_partial_dict_no_keyerror(db):
+    """add_student не падает с KeyError при неполном словаре (регрессия бага)."""
+    db.add_student({"o_surname": "Петров", "o_name": "Пётр",
+                    "o_lastname": "Петрович", "o_course": 1,
+                    "o_group_name": "Б-202"})
+    sid = repo.find_student_id_by_full_name("Петров Пётр Петрович")
+    assert sid is not None
+    row = repo.get_student_full(sid)
+    assert row is not None
+
+
+def test_update_student_fields_whitelist(db, student):
+    # частичное обновление только переданных полей
+    assert repo.update_student_fields(student, {"o_course": 3, "o_age": 21})
+    names = cols_names(db)
+    row = dict(zip(names, repo.get_student_full(student)))
+    # обновлённые поля изменились, остальные не тронуты
+    assert row["o_course"] == 3
+    assert row["o_age"] == 21
+    assert row["o_surname"] == "Иванов"
+
+    # поля вне белого списка игнорируются (инъекция в имени колонки безопасна)
+    assert repo.update_student_fields(
+        student, {"evil); DROP TABLE students; --": "x"}) is False
+    assert db.execute_query("SELECT COUNT(*) FROM students", fetch=True)[0][0] == 1
+
+    # несуществующий id -> False
+    assert repo.update_student_fields(999999, {"o_course": 4}) is False
+
+
+def cols_names(db):
+    return [r[1] for r in db.execute_query("PRAGMA table_info(students)", fetch=True)]
+
+
+def test_update_student_empty_payload(db, student):
+    assert repo.update_student_fields(student, {}) is False

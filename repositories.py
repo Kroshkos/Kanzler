@@ -253,3 +253,10 @@ def get_student_full(student_id: int) -> Optional[Row]:
         fetch=True,
     )
     return rows[0] if rows else None
+
+
+def update_student_fields(student_id: int, fields: dict) -> bool:
+    """Частичное обновление личного дела через белый список STUDENT_FIELDS."""
+    from database import update_student
+
+    return update_student(student_id, fields)

@@ -412,6 +412,83 @@ def search_students_by_multiple_params(surname=None, name=None, lastname=None, g
     return result
 
 # Добавление студента
+# Единственный источник истины об обновляемых полях личного дела курсанта.
+# Порядок и состав строго соответствуют колонкам INSERT в add_student.
+STUDENT_FIELDS = [
+    "o_surname", "o_name", "o_lastname", "o_course", "o_group_name",
+    "o_gender", "o_age", "o_date_of_birth", "o_place_of_birth",
+    "o_citizenship", "o_nationality", "o_religion", "o_marital_status",
+    "o_occupation_before_military_service", "o_bad_habits",
+    "o_health_status", "o_sports_categories", "o_interests", "o_skills",
+    "o_sociometric_indicators", "kontact_residential_address",
+    "kontact_number", "kontact_email", "o_photo",
+    "ld_passport_series", "ld_passport_number", "ld_passport_date_given",
+    "ld_passport_unit_code_given", "ld_passport_place_given",
+    "ld_passport_children", "ld_vb_personal_number", "ld_vb_series",
+    "ld_vb_number", "ld_vb_date_given", "ld_vb_place_given",
+    "ld_vb_vs_date_of_conscription", "ld_vb_vs_called_upon",
+    "ld_vb_post_post", "ld_vb_post_assigned", "ld_vb_post_date_assigned",
+    "ld_vb_post_number_order", "ld_vb_rank_rank", "ld_vb_rank_assigned",
+    "ld_vb_rank_date_assigned", "ld_vb_rank_number_order",
+    "ld_vb_fingerprinting_date", "ld_vb_fingerprinting_place",
+    "ld_vb_contract_number", "ld_vb_contract_term", "ld_vb_contract_date",
+    "ld_vb_contract_number_order", "ld_vb_period_of_service",
+    "ld_inn", "ld_snils", "ld_oms",
+    "ld_education_tip", "ld_education_level", "ld_education_series",
+    "ld_education_number", "ld_education_date_given",
+    "ld_education_name_given", "ld_education_city",
+    "ld_education_qualification", "ld_education_specialization",
+    "ld_education_form", "ld_drl_series", "ld_drl_number",
+    "ld_drl_date_given", "ld_drl_date_end", "ld_drl_unit_code_given",
+    "ld_drl_category", "ld_ccv_series", "ld_ccv_number",
+    "ld_ccv_date_given", "ld_pvk_date_counted", "ld_pvk_address",
+    "ld_pvk_type_property", "ld_pvk_additional_number",
+    "ld_pvk_messenger_main", "ld_pvk_messenger_additional",
+    "if_social_origin", "if_family_composition", "if_number_of_children",
+    "if_dysfunctional_relatives", "da_score_chemistry",
+    "da_score_biology", "da_score_rusian", "da_score_fp",
+    "da_summary_score", "da_group_number", "da_score_diploma",
+    "da_additional_education", "rd_father_surname", "rd_father_name",
+    "rd_father_lastname", "rd_father_date_of_birth",
+    "rd_father_place_of_birth", "rd_father_citizenship",
+    "rd_father_passport_series", "rd_father_passport_number",
+    "rd_father_passport_date_given", "rd_father_passport_place_given",
+    "rd_father_passport_unit_code_given", "rd_father_number",
+    "rd_mother_surname", "rd_mother_name", "rd_mother_lastname",
+    "rd_mother_date_of_birth", "rd_mother_place_of_birth",
+    "rd_mother_citizenship", "rd_mother_passport_series",
+    "rd_mother_passport_number", "rd_mother_passport_date_given",
+    "rd_mother_passport_place_given", "rd_mother_passport_unit_code_given",
+    "rd_mother_number", "rd_other_info",
+]
+
+
+def update_student(student_id, student_data):
+    """Обновляет личное дело курсанта.
+
+    Обновляются только те поля из STUDENT_FIELDS, которые присутствуют в
+    student_data (частичное обновление). Имена колонок берутся из белого
+    списка STUDENT_FIELDS — произвольные строки в SQL не попадают.
+    Возвращает True, если запись найдена и обновлена.
+    """
+    fields = [f for f in STUDENT_FIELDS if f in student_data]
+    if not fields:
+        return False
+    set_clause = ", ".join(f"{f} = ?" for f in fields)
+    query = f"UPDATE students SET {set_clause} WHERE id = ?"
+    params = tuple(student_data[f] for f in fields) + (student_id,)
+
+    conn = connect_to_db()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(query, params)
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def add_student(student_data):
     conn = connect_to_db()  # Открываем соединение с базой данных
     cursor = conn.cursor()  # Создаем курсор
@@ -656,129 +733,20 @@ def add_student(student_data):
             ?
         );
         """
-        params = (
-            student_data["o_surname"],
-            student_data["o_name"], 
-            student_data["o_lastname"],
-            student_data["o_course"], 
-            student_data["o_group_name"], 
-            student_data["o_gender"],
-            student_data["o_age"], 
-            student_data["o_date_of_birth"], 
-            student_data["o_place_of_birth"],
-            student_data["o_citizenship"], 
-            student_data["o_nationality"], 
-            student_data["o_religion"],
-            student_data["o_marital_status"], 
-            student_data["o_occupation_before_military_service"], 
-            student_data["o_bad_habits"],
-            student_data["o_health_status"], 
-            student_data["o_sports_categories"], 
-            student_data["o_interests"], 
-            student_data["o_skills"],
-            student_data["o_sociometric_indicators"],
-            student_data["kontact_residential_address"], 
-            student_data["kontact_number"],
-            student_data["kontact_email"], 
-            student_data["o_photo"],
-            student_data["ld_passport_series"], 
-            student_data["ld_passport_number"],
-            student_data["ld_passport_date_given"], 
-            student_data["ld_passport_unit_code_given"],
-            student_data["ld_passport_place_given"], 
-            student_data["ld_passport_children"], 
-            student_data["ld_vb_personal_number"],
-            student_data["ld_vb_series"], 
-            student_data["ld_vb_number"], 
-            student_data["ld_vb_date_given"],
-            student_data["ld_vb_place_given"],
-            student_data["ld_vb_vs_date_of_conscription"],
-            student_data["ld_vb_vs_called_upon"],
-            student_data["ld_vb_post_post"], 
-            student_data["ld_vb_post_assigned"],
-            student_data["ld_vb_post_date_assigned"], 
-            student_data["ld_vb_post_number_order"], 
-            student_data["ld_vb_rank_rank"],
-            student_data["ld_vb_rank_assigned"], 
-            student_data["ld_vb_rank_date_assigned"], 
-            student_data["ld_vb_rank_number_order"],
-            student_data["ld_vb_fingerprinting_date"], 
-            student_data["ld_vb_fingerprinting_place"], 
-            student_data["ld_vb_contract_number"],
-            student_data["ld_vb_contract_term"], 
-            student_data["ld_vb_contract_date"], 
-            student_data["ld_vb_contract_number_order"],
-            # Поле "срок службы" (ld_vb_period_of_service) отсутствует в форме
-            # добавления курсанта в UI, поэтому берём значение из словаря,
-            # если оно передано, иначе — пустая строка. Это предотвращает
-            # KeyError при сохранении нового курсанта.
-            student_data.get("ld_vb_period_of_service", ""),
-            student_data["ld_inn"], 
-            student_data["ld_snils"], 
-            student_data["ld_oms"],
-            student_data["ld_education_tip"], 
-            student_data["ld_education_level"], 
-            student_data["ld_education_series"],
-            student_data["ld_education_number"], 
-            student_data["ld_education_date_given"], 
-            student_data["ld_education_name_given"],
-            student_data["ld_education_city"], 
-            student_data["ld_education_qualification"], 
-            student_data["ld_education_specialization"],
-            student_data["ld_education_form"], 
-            student_data["ld_drl_series"], 
-            student_data["ld_drl_number"],
-            student_data["ld_drl_date_given"], 
-            student_data["ld_drl_date_end"], 
-            student_data["ld_drl_unit_code_given"],
-            student_data["ld_drl_category"], 
-            student_data["ld_ccv_series"], 
-            student_data["ld_ccv_number"],
-            student_data["ld_ccv_date_given"], 
-            student_data["ld_pvk_date_counted"], 
-            student_data["ld_pvk_address"],
-            student_data["ld_pvk_type_property"], 
-            student_data["ld_pvk_additional_number"], 
-            student_data["ld_pvk_messenger_main"],
-            student_data["ld_pvk_messenger_additional"], 
-            student_data["if_social_origin"], 
-            student_data["if_family_composition"],
-            student_data["if_number_of_children"], 
-            student_data["if_dysfunctional_relatives"], 
-            student_data["da_score_chemistry"],
-            student_data["da_score_biology"], 
-            student_data["da_score_rusian"], 
-            student_data["da_score_fp"], 
-            student_data["da_summary_score"],
-            student_data["da_group_number"], 
-            student_data["da_score_diploma"], 
-            student_data["da_additional_education"],
-            student_data["rd_father_surname"], 
-            student_data["rd_father_name"], 
-            student_data["rd_father_lastname"],
-            student_data["rd_father_date_of_birth"], 
-            student_data["rd_father_place_of_birth"], 
-            student_data["rd_father_citizenship"],
-            student_data["rd_father_passport_series"], 
-            student_data["rd_father_passport_number"], 
-            student_data["rd_father_passport_date_given"],
-            student_data["rd_father_passport_place_given"], 
-            student_data["rd_father_passport_unit_code_given"], 
-            student_data["rd_father_number"],
-            student_data["rd_mother_surname"], 
-            student_data["rd_mother_name"], 
-            student_data["rd_mother_lastname"],
-            student_data["rd_mother_date_of_birth"], 
-            student_data["rd_mother_place_of_birth"], 
-            student_data["rd_mother_citizenship"],
-            student_data["rd_mother_passport_series"], 
-            student_data["rd_mother_passport_number"], 
-            student_data["rd_mother_passport_date_given"],
-            student_data["rd_mother_passport_place_given"], 
-            student_data["rd_mother_passport_unit_code_given"], 
-            student_data["rd_mother_number"],
-            student_data["rd_other_info"]
+        # Словарь параметров: берём только те ключи, что реально есть в словаре
+        # вызывающей стороны (защита от KeyError при неполных данных),
+        # порядок строго соответствует списку колонок запроса ниже.
+        _data = {k: v for k, v in student_data.items()}
+        _defaults = {"o_surname": "", "o_name": "", "o_lastname": "",
+                     "o_course": 0, "o_group_name": ""}
+        for k, v in _defaults.items():
+            _data.setdefault(k, v)
+
+        _ordered_keys = STUDENT_FIELDS
+        assert len(_ordered_keys) == query.count("?"), (
+            f"Несовпадение колонки/параметры: {len(_ordered_keys)} vs {query.count('?')}"
         )
+        params = tuple(_data.get(k, "") for k in _ordered_keys)
         cursor.execute(query, params)
     
         student_id = cursor.lastrowid
