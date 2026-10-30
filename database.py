@@ -269,6 +269,7 @@ def log_action(username, action):
     execute_query(query, (timestamp, username, action))
 
 # Проверка пользователя с возвратом роли
+# Возвращает список кортежей (id, username, role) либо None, если пользователь не найден.
 def check_user(username, password):
     query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
     return execute_query(query, (username, password), fetch=True)
@@ -427,6 +428,7 @@ def add_student(student_data):
             ld_vb_contract_term, 
             ld_vb_contract_date, 
             ld_vb_contract_number_order,
+            ld_vb_period_of_service,
             ld_inn, 
             ld_snils, 
             ld_oms, 
@@ -663,7 +665,7 @@ def add_student(student_data):
             student_data["ld_vb_contract_term"], 
             student_data["ld_vb_contract_date"], 
             student_data["ld_vb_contract_number_order"],
-            #student_data["ld_vb_period_of_service"], 
+            student_data["ld_vb_period_of_service"],
             student_data["ld_inn"], 
             student_data["ld_snils"], 
             student_data["ld_oms"],
@@ -772,10 +774,9 @@ def add_student(student_data):
         conn.close()
 
 
-# Проверка пользователя
-def check_user(username, password):
-    query = "SELECT * FROM users WHERE username = ? AND password = ?"
-    return execute_query(query, (username, password), fetch=True)
+# Примечание: ранее здесь находилось дублирующее определение check_user(),
+# которое переопределяло корректную версию выше (см. строку ~272) и ломало
+# авторизацию. Дубликат удалён.
 
 def get_students():
     query = "SELECT id, o_surname, o_name, o_lastname, o_course, o_group_name FROM students"
