@@ -8,7 +8,9 @@ import shutil
 import base64
 from openpyxl.utils import get_column_letter
 from datetime import datetime, timedelta
-from database import add_student, get_students, check_user, execute_query, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part, log_action, get_users, add_user, update_user_role, delete_user, get_logs, get_user_by_id, update_user_password
+from database import add_student, get_students, check_user, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part, log_action, get_users, add_user, update_user_role, delete_user, get_logs, get_user_by_id, update_user_password
+# Слой репозиториев: UI больше не пишет SQL напрямую (см. repositories.py)
+import repositories as repo
 
 class LoginPage(ft.Column):
     def __init__(self, page):
@@ -2096,11 +2098,7 @@ class PositionChangePage(ft.Column):
             return
 
         # Добавляем запись об изменении должности в базу данных
-        query = """
-        INSERT INTO position_history (student_id, position, assigned_by, date, order_number)
-        VALUES (?, ?, ?, ?, ?)
-        """
-        execute_query(query, (self.selected_student_id, position, assigned_by, date_obj, order_number))
+        repo.add_position(self.selected_student_id, position, assigned_by, date_obj, order_number)
         log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
 
         # Обновляем таблицу с историей изменений должностей
@@ -2118,8 +2116,7 @@ class PositionChangePage(ft.Column):
 
     def update_position_history_table(self, student_id):
         # Получаем историю изменений должностей для курсанта
-        query = "SELECT position, assigned_by, date, order_number FROM position_history WHERE student_id = ?"
-        history = execute_query(query, (student_id,), fetch=True)
+        history = repo.get_position_history(student_id)
 
         # Очищаем таблицу и добавляем записи
         self.position_history_table.rows = []
@@ -2304,12 +2301,8 @@ class RankChangePage(ft.Column):
             self.page.update()
             return
 
-        # Добавляем запись об изменении должности в базу данных
-        query = """
-        INSERT INTO rank_history (student_id, rank, assigned_by, date, order_number)
-        VALUES (?, ?, ?, ?, ?)
-        """
-        execute_query(query, (self.selected_student_id, rank, assigned_by, date_obj, order_number))
+        # Добавляем запись об изменении звания в базу данных
+        repo.add_rank(self.selected_student_id, rank, assigned_by, date_obj, order_number)
         log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
 
         # Обновляем таблицу с историей изменений должностей
@@ -2326,9 +2319,9 @@ class RankChangePage(ft.Column):
         self.page.update()
 
     def update_rank_history_table(self, student_id):
-        # Получаем историю изменений должностей для курсанта
-        query = "SELECT position, assigned_by, date, order_number FROM rank_history WHERE student_id = ?"
-        history = execute_query(query, (student_id,), fetch=True)
+        # Получаем историю изменений званий для курсанта
+        # (исправлено: ранее запрос ошибочно читал колонку position из rank_history)
+        history = repo.get_rank_history(student_id)
 
         # Очищаем таблицу и добавляем записи
         self.rank_history_table.rows = []
@@ -2924,15 +2917,7 @@ class SessionResultsPage(ft.Column):
         self.selected_subject = None
 
     def check_statement_exists(self, group_name, sabject_name, date):
-        query = """
-        SELECT COUNT(*) 
-        FROM session_results 
-        WHERE group_name = ?
-        AND subject = ?
-        AND date = ? 
-        """
-        count = execute_query(query, (group_name, sabject_name, date), fetch=True)
-        return count and count[0][0] > 0
+        return repo.count_session_results(group_name, sabject_name, date) > 0
 
     def update_group_dropdown(self, e):
         search_text = self.group_search_field.value.strip()
@@ -3006,9 +2991,7 @@ class SessionResultsPage(ft.Column):
 
     def get_groups_by_name_part(self, search_text):
         # Получаем список групп, которые содержат введенный текст
-        query = "SELECT DISTINCT o_group_name FROM students WHERE o_group_name LIKE ?"
-        groups = execute_query(query, (f"%{search_text}%",), fetch=True)
-        return [group[0] for group in groups]
+        return repo.list_groups_like(search_text)
 
     def show_students_click(self, e):
         if not self.selected_group:
@@ -3050,8 +3033,7 @@ class SessionResultsPage(ft.Column):
             return
 
         # Получаем список курсантов выбранной группы
-        query = "SELECT id, o_surname, o_name, o_lastname FROM students WHERE o_group_name = ?"
-        students = execute_query(query, (self.selected_group,), fetch=True)
+        students = repo.list_students_by_group(self.selected_group)
 
         # Очищаем таблицу
         self.students_table.rows = []
@@ -3065,33 +3047,15 @@ class SessionResultsPage(ft.Column):
             filtered_students = []
             for student in students:
                 student_id = student[0]
-                query = """
-                SELECT grade, attendance, allowance
-                FROM session_results 
-                WHERE student_id = ? 
-                AND subject = ?
-                AND type_exam = ? 
-                AND semester = ?
-                AND statement_tip = 'Первая'
-                """
-                result = execute_query(query, (student_id, self.selected_subject, typ_exam, semester), fetch=True)
-                if result and (result[0][0] == "2" or result[0][1] == "Отсутствовал" or result[0][2] == "Не допущен"):
+                result = repo.get_first_statement_result(student_id, self.selected_subject, typ_exam, semester)
+                if result and (result[0] == "2" or result[1] == "Отсутствовал" or result[2] == "Не допущен"):
                     filtered_students.append(student)
         elif statement_tip == "Повторная 2":
             # Показываем только тех, кто получил 2 или не присутствовал на экзамене по первой и повторной 1 ведомости
             filtered_students = []
             for student in students:
                 student_id = student[0]
-                query = """
-                SELECT grade, attendance, allowance
-                FROM session_results 
-                WHERE student_id = ? 
-                AND subject = ?
-                AND type_exam = ?
-                AND semester = ? 
-                AND (statement_tip = 'Первая' OR statement_tip = 'Повторная 1')
-                """
-                result = execute_query(query, (student_id, self.selected_subject, typ_exam, semester), fetch=True)
+                result = repo.get_statement_results_first_and_repeat1(student_id, self.selected_subject, typ_exam, semester)
                 if result and all((r[0] == "2" or r[1] == "Отсутствовал" or r[2] == "Не допущен") for r in result):
                     filtered_students.append(student)
         elif statement_tip == "Индивидуальная":
@@ -3250,23 +3214,10 @@ class SessionResultsPage(ft.Column):
                 return
 
             # Получаем ID курсанта по ФИО
-            query = "SELECT id FROM students WHERE o_surname || ' ' || o_name || ' ' || o_lastname = ?"
-            student_id = execute_query(query, (student_name,), fetch=True)
+            student_id = repo.find_student_id_by_full_name(student_name)
             if student_id:
-                student_id = student_id[0][0]
-
                 # Проверяем, есть ли уже запись с таким же номером и типом ведомости для этого курсанта и предмета
-                check_query = """
-                SELECT COUNT(*) 
-                FROM session_results 
-                WHERE student_id = ? 
-                AND subject = ?
-                AND type_exam = ?
-                AND statement_number = ?
-                AND statement_tip = ?
-                """
-                count = execute_query(check_query, (student_id, self.selected_subject, type_exam, statement_number, statement_tip), fetch=True)
-                if count and count[0][0] > 0:
+                if repo.session_result_exists(student_id, self.selected_subject, type_exam, statement_number, statement_tip):
                     # Если запись уже существует, пропускаем сохранение и выводим сообщение
                     self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
                     self.page.snack_bar.open = True
@@ -3274,11 +3225,7 @@ class SessionResultsPage(ft.Column):
                     continue
 
                 # Если записи нет, сохраняем результат
-                query = """
-                INSERT INTO session_results (group_name, subject, type_exam, date, statement_number, statement_tip, student_id, allowance, attendance,  grade, semester)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """
-                execute_query(query, (self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester))
+                repo.add_session_result(self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester)
                 log_action(self.page.session.get("username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
         self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self.page.snack_bar.open = True
@@ -3369,8 +3316,7 @@ class PremiaWorkPage(ft.Column):
             return
 
         # Получаем список курсантов выбранного курса
-        query = "SELECT id, o_surname, o_name, o_lastname, ld_vb_personal_number, ld_vb_post_post FROM students WHERE o_course = ?"
-        students = execute_query(query, (course,), fetch=True)
+        students = repo.list_students_by_course(course)
 
         # Очищаем таблицу и добавляем результаты
         self.results_table.rows = []
@@ -3381,26 +3327,10 @@ class PremiaWorkPage(ft.Column):
             post = student[5]
 
             # Получаем последнюю должность из таблицы position_history
-            position_query = """
-            SELECT position, date, order_number 
-            FROM position_history 
-            WHERE student_id = ? 
-            ORDER BY date DESC 
-            LIMIT 1
-            """
-            position_result = execute_query(position_query, (student_id,), fetch=True)
-            last_position = position_result[0] if position_result else None
+            last_position = repo.get_last_position_row(student_id)
 
             # Получаем последнее звание из таблицы rank_history
-            rank_query = """
-            SELECT rank
-            FROM rank_history 
-            WHERE student_id = ? 
-            ORDER BY date DESC 
-            LIMIT 1
-            """
-            rank_result = execute_query(rank_query, (student_id,), fetch=True)
-            last_rank = rank_result[0][0] if rank_result else None
+            last_rank = repo.get_last_rank(student_id)
 
             if last_position and last_position[0] == "Заместитель командира взвода":
                 formated_post = "заместителя командира взвода"
@@ -3414,31 +3344,14 @@ class PremiaWorkPage(ft.Column):
                 formated_post = None
 
             # Получаем взыскания для курсанта за выбранный период
-            penalties_query = """
-            SELECT penalty_type, issued_by, date
-            FROM penalties 
-            WHERE student_id = ? 
-            AND date BETWEEN ? AND ?
-            """
-            penalties = execute_query(penalties_query, (student_id, start_date, end_date), fetch=True)
+            penalties = repo.list_penalties_in_period(student_id, start_date, end_date)
 
             # Формируем текст с выговорами
             penalty_text = ", ".join([f"{p[0]} от {p[1]} (от {datetime.strptime(p[2], '%Y-%m-%d').strftime('%d.%m.%Y')})" for p in penalties]) if penalties else "Нет"
 
             # Проверяем, есть ли хотя бы один предмет, по которому последняя оценка отсутствует (не допущен или отсутствовал) или равна 2
             # Проверяем по всем семестрам
-            check_failed_query = """
-            SELECT COUNT(*)
-            FROM (
-                SELECT subject, grade, allowance, attendance,
-                    ROW_NUMBER() OVER (PARTITION BY subject ORDER BY date DESC) as rn
-                FROM session_results
-                WHERE student_id = ?
-            ) AS latest_grades
-            WHERE rn = 1 AND (allowance = 'Не допущен' OR attendance = 'Отсутствовал' OR grade = '2')
-            """
-            has_failed = execute_query(check_failed_query, (student_id,), fetch=True)
-            has_failed = has_failed[0][0] > 0 if has_failed else False
+            has_failed = repo.has_failed_subjects(student_id)
 
             # Если есть хотя бы один предмет без оценки или с оценкой 2, премия равна 1
             if has_failed:
@@ -3446,17 +3359,7 @@ class PremiaWorkPage(ft.Column):
                 premia_reason = "Не допущен, отсутствовал или оценка 2 по одному из предметов"
             else:
                 # Получаем результаты сессии для выбранного семестра, учитывая только последнюю оценку по каждому предмету
-                session_query = """
-                SELECT subject, grade, allowance, attendance
-                FROM (
-                    SELECT subject, grade, allowance, attendance, date,
-                        ROW_NUMBER() OVER (PARTITION BY subject ORDER BY date DESC) as rn
-                    FROM session_results
-                    WHERE student_id = ? AND semester = ?
-                ) AS latest_grades
-                WHERE rn = 1
-                """
-                session_results = execute_query(session_query, (student_id, semester), fetch=True)
+                session_results = repo.list_latest_session_results(student_id, semester)
 
                 # Если есть результаты, берем минимальную оценку из последних оценок
                 if session_results:
@@ -3661,11 +3564,9 @@ class PersonalFilePage(ft.Column):
 
     def load_student_data(self, student_id):
         # Получаем данные курсанта из базы данных
-        query = "SELECT * FROM students WHERE id = ?"
-        student_data = execute_query(query, (student_id,), fetch=True)
+        student_data = repo.get_student_full(student_id)
 
         if student_data:
-            student_data = student_data[0]  # Берем первую запись (если есть)
 
             # Очищаем контейнер с данными
             self.student_info_container.controls.clear()
