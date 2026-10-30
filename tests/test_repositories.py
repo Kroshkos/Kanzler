@@ -52,7 +52,8 @@ def test_session_results(db, student):
     assert not repo.session_result_exists(student, "Химия", "экзамен", "№1", "Повторная 1")
 
     row = repo.get_first_statement_result(student, "Химия", "экзамен", "4")
-    assert row == ("4", "Присутствовал", "Допущен")
+    # sqlite3.Row сравниваем как кортеж (row_factory см. database.execute_query)
+    assert tuple(row) == ("4", "Присутствовал", "Допущен")
 
     # дубликат не проходит по exists-проверке UI-логики
     assert repo.find_student_id_by_full_name("Иванов Иван Иванович") == student

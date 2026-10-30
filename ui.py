@@ -1921,30 +1921,222 @@ class ShowStudentsPage(ft.Column):
     def __init__(self, page):
         super().__init__()
         self.page = page
+        self.scroll = True
+        self.expand = True
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.edit_button = ft.ElevatedButton(
+            "Редактировать выбранного", icon=ft.Icons.EDIT,
+            on_click=self.edit_selected_click)
+
+        students = get_students()
+        self.checkboxes = {}
+        rows = []
+        for student in students:
+            # sqlite3.Row: доступ по именам колонок (см. database.execute_query)
+            sid = student["id"]
+            cb = ft.Checkbox(value=False)
+            self.checkboxes[sid] = cb
+            rows.append(ft.DataRow(cells=[
+                ft.DataCell(cb),
+                ft.DataCell(str(sid)),
+                ft.DataCell(str(student["o_surname"] or "")),
+                ft.DataCell(str(student["o_name"] or "")),
+                ft.DataCell(str(student["o_lastname"] or "")),
+                ft.DataCell("" if student["o_course"] is None else str(student["o_course"])),
+                ft.DataCell(str(student["o_group_name"] or "")),
+            ]))
+
+        self.data_grid = ft.DataTable(
+            columns=[
+                ft.DataColumn(label=ft.Text("Выбор")),
+                ft.DataColumn(label=ft.Text("ID")),
+                ft.DataColumn(label=ft.Text("Фамилия")),
+                ft.DataColumn(label=ft.Text("Имя")),
+                ft.DataColumn(label=ft.Text("Отчество")),
+                ft.DataColumn(label=ft.Text("Курс набора")),
+                ft.DataColumn(label=ft.Text("Группа")),
+            ],
+            rows=rows,
+        )
 
         self.controls = [
             ft.Text("Список курсантов", size=20, weight="bold"),
-            ft.DataGrid(
-                columns=[
-                    ft.DataColumn(label="ID"),
-                    ft.DataColumn(label="Имя"),
-                    ft.DataColumn(label="Фамилия"),
-                    ft.DataColumn(label="Отчество"),
-                    ft.DataColumn(label="Курс набора"),
-                    ft.DataColumn(label="Группа")
-                ],
-                rows=[
-                    ft.DataRow(cells=[ft.DataCell(str(student.id)), ft.DataCell(student.name), ft.DataCell(student.surname), ft.DataCell(student.lastname), ft.DataCell(str(student.course)), ft.DataCell(student.group_name)]) for student in get_students()
-                ]
-            ),
-            self.back_button
+            ft.Row([self.edit_button, self.back_button]),
+            self.data_grid,
         ]
+
+    def _selected_ids(self):
+        return [sid for sid, cb in self.checkboxes.items() if cb.value]
+
+    # Открыть карточку редактирования для выбранного курсанта
+    def edit_selected_click(self, e):
+        ids = self._selected_ids()
+        if not ids:
+            self.page.snack_bar = ft.SnackBar(
+                content=ft.Text("Выберите курсанта галочкой в таблице"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+        if len(ids) > 1:
+            self.page.snack_bar = ft.SnackBar(
+                content=ft.Text("Можно выбрать только одного курсанта"))
+            self.page.snack_bar.open = True
+            self.page.update()
+            return
+        self.page.controls.clear()
+        self.page.add(EditStudentPage(self.page, ids[0]))
+        self.page.update()
 
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
-        self.page.controls.clear()        
+        self.page.controls.clear()
         self.page.add(KadriWorkPage(self.page))
+        self.page.update()
+
+
+# Поля личного дела, доступные для редактирования (все должны входить в
+# STUDENT_FIELDS database.py — там же белый список для защиты SQL)
+EDITABLE_STUDENT_FIELDS = [
+    "o_surname", "o_name", "o_lastname", "o_course", "o_group_name",
+    "o_gender", "o_age", "o_date_of_birth", "o_place_of_birth",
+    "o_citizenship", "o_nationality", "o_religion", "o_marital_status",
+    "kontact_residential_address", "kontact_number", "kontact_email",
+    "ld_passport_series", "ld_passport_number", "ld_vb_personal_number",
+    "if_social_origin", "if_family_composition", "if_number_of_children",
+]
+
+
+class EditStudentPage(ft.Column):
+    """Карточка редактирования курсанта: показывает текущие значения и
+    сохраняет изменения через repositories.update_student_fields."""
+
+    def __init__(self, page, student_id):
+        super().__init__()
+        self.page = page
+        self.student_id = student_id
+        self.scroll = True
+        self.expand = True
+
+        rows = repo.get_student_full(student_id)
+        student = rows[0] if rows else None  # sqlite3.Row -> доступ по именам колонок
+        if student is None:
+            self.controls = [
+                ft.Text("Курсант не найден", size=20, color="red"),
+                ft.ElevatedButton("Назад", on_click=self.back_click),
+            ]
+            return
+
+        def fmt_date(v):
+            if not v:
+                return ""
+            s = str(v)
+            try:
+                return datetime.strptime(s, "%Y-%m-%d").strftime("%d.%m.%Y")
+            except ValueError:
+                try:
+                    return datetime.strptime(s, "%Y-%m-%d 00:00:00").strftime("%d.%m.%Y")
+                except ValueError:
+                    return s
+
+        def get(field):
+            # SELECT * может не содержать колонку в старых БД — толерантно
+            try:
+                v = student[field]
+            except (IndexError, KeyError):
+                v = None
+            return v if v is not None else ""
+
+        def save(field, value):
+            # Не перетирать колонки, отсутствующие в старых схемах БД
+            try:
+                _ = student[field]
+                return True
+            except (IndexError, KeyError):
+                return False
+
+        labels_ru = {
+            "o_surname": "Фамилия", "o_name": "Имя", "o_lastname": "Отчество",
+            "o_course": "Курс набора", "o_group_name": "Группа",
+            "o_gender": "Пол", "o_age": "Возраст",
+            "o_place_of_birth": "Место рождения", "o_citizenship": "Гражданство",
+            "o_nationality": "Национальность", "o_religion": "Вероисповедание",
+            "o_marital_status": "Семейное положение",
+            "kontact_residential_address": "Место жительства",
+            "kontact_number": "Номер телефона", "kontact_email": "Электронная почта",
+            "ld_passport_series": "Серия паспорта", "ld_passport_number": "Номер паспорта",
+            "ld_vb_personal_number": "Личный номер",
+            "if_social_origin": "Социальное происхождение",
+            "if_family_composition": "Состав семьи",
+            "if_number_of_children": "Количество детей",
+        }
+        self.fields = {}
+        fio = " ".join(filter(None, [get("o_surname"), get("o_name"), get("o_lastname")]))
+        controls = [
+            ft.Text(f"Редактирование курсанта: {fio} (ID {student_id})",
+                    size=20, weight="bold"),
+            ft.Divider(),
+        ]
+        for fname in EDITABLE_STUDENT_FIELDS:
+            if not save(fname, None):
+                continue  # колонки нет в текущей схеме БД — не редактируем
+            if fname == "o_date_of_birth":
+                tf = ft.TextField(label="Дата рождения (ДД.ММ.ГГГГ)",
+                                  width=400, value=fmt_date(get(fname)))
+            else:
+                tf = ft.TextField(label=labels_ru.get(fname, fname),
+                                  width=400, value=str(get(fname)))
+            self.fields[fname] = tf
+            controls.append(tf)
+
+        self.save_button = ft.ElevatedButton("Сохранить изменения",
+                                             on_click=self.save_click)
+        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        controls += [ft.Row([self.save_button, self.back_button])]
+        self.controls = controls
+
+    def save_click(self, e):
+        def format_date(date_str):
+            if not date_str:
+                return None
+            try:
+                return datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
+            except ValueError:
+                raise ValueError(
+                    f"Некорректный формат даты: {date_str}. Используйте ДД.ММ.ГГГГ")
+
+        try:
+            # Обязательные поля схемы students (NOT NULL) нельзя очищать
+            for req, lbl in (("o_surname", "Фамилия"), ("o_name", "Имя"),
+                             ("o_lastname", "Отчество")):
+                if not (self.fields[req].value or "").strip():
+                    raise ValueError(f"Поле «{lbl}» обязательно для заполнения")
+            updates = {}
+            for fname, tf in self.fields.items():
+                val = tf.value
+                if fname == "o_date_of_birth":
+                    val = format_date(val)
+                updates[fname] = val
+            # fields уже отфильтрован по схеме (см. save()), на всякий случай
+            # оставляем только реально существующие колонки:
+            existing = set(student.keys())
+            updates = {k: v for k, v in updates.items() if k in existing}
+
+            ok = update_student_fields(self.student_id, updates)
+            msg = "Изменения сохранены" if ok else "Нет изменённых полей"
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(msg))
+            self.page.snack_bar.open = True
+            self.page.update()
+            if ok:
+                log_action(self.page.session.get("username"),
+                           f"Отредактирован студент ID {self.student_id}")
+        except Exception as ex:
+            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
+            self.page.snack_bar.open = True
+            self.page.update()
+
+    def back_click(self, e):
+        self.page.controls.clear()
+        self.page.add(ShowStudentsPage(self.page))
         self.page.update()
 
 class PositionChangePage(ft.Column):

@@ -19,6 +19,9 @@ def connect_to_db():
 # Функция для выполнения SQL-запросов
 def execute_query(query, params=None, fetch=False):
     conn = connect_to_db()
+    # sqlite3.Row поддерживает и доступ по индексу (row[0]), и по имени
+    # колонки (row["o_surname"]) — обратная совместимость сохранена.
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute(query, params or ())
     if fetch:
