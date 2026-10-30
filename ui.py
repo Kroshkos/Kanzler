@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from database import add_student, get_students, check_user, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part, log_action, get_users, add_user, update_user_role, delete_user, get_logs, get_user_by_id, update_user_password
 # Слой репозиториев: UI больше не пишет SQL напрямую (см. repositories.py)
 import repositories as repo
+from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 
 class LoginPage(ft.Column):
     def __init__(self, page):
@@ -127,7 +128,7 @@ class KantslerApp(ft.Column):
 
         # Добавляем кнопки для администратора, если роль соответствует
         self.role = page.session.get("role")
-        if self.role == "Администратор":
+        if self.role == ADMIN_ROLE:
             self.users_button = ft.ElevatedButton("Пользователи", width=300, on_click=self.users_click)
             self.logs_button = ft.ElevatedButton("Журнал", width=300, on_click=self.logs_click)
             self.controls.extend([self.users_button, self.logs_button])
@@ -193,13 +194,13 @@ class KantslerApp(ft.Column):
 
 class UsersPage(ft.Column):
     # Допустимые роли — единый источник правды для всего приложения
-    ROLES = ("Администратор", "Пользователь")
+    ROLES = ROLES  # из constants.py — единый источник истины
 
     def __init__(self, page):
         super().__init__()
         # Страница доступна только администраторам; при попытке прямого
         # захода без прав возвращаемся в главное меню.
-        if page.session.get("role") != "Администратор":
+        if page.session.get("role") != ADMIN_ROLE:
             self.controls = [ft.Text("Недостаточно прав для управления пользователями", color="red")]
             return
         self.page = page
@@ -247,8 +248,8 @@ class UsersPage(ft.Column):
                 ft.ElevatedButton("Изменить роль", data=user_id, on_click=self.change_role_click),
             ]
             # Запрещаем удалять собственную учётную запись и последнего администратора
-            admin_ids = [u[0] for u in users if u[2] == "Администратор"]
-            can_delete = user_id != current_id and not (role == "Администратор" and len(admin_ids) <= 1)
+            admin_ids = [u[0] for u in users if u[2] == ADMIN_ROLE]
+            can_delete = user_id != current_id and not (role == ADMIN_ROLE and len(admin_ids) <= 1)
             if can_delete:
                 buttons.append(ft.ElevatedButton("Удалить", data=user_id, on_click=self.delete_user_click))
             self.users_table.rows.append(
@@ -315,11 +316,11 @@ class UsersPage(ft.Column):
         if not target:
             return
         _, _, current_role = target
-        new_role = "Администратор" if current_role == "Пользователь" else "Пользователь"
+        new_role = DEFAULT_ROLE if current_role == ADMIN_ROLE else ADMIN_ROLE
         # Нельзя понизить последнего администратора
-        if new_role != "Администратор":
-            admins = [u for u in get_users() if u[2] == "Администратор"]
-            if len(admins) <= 1 and current_role == "Администратор":
+        if new_role != ADMIN_ROLE:
+            admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
+            if len(admins) <= 1 and current_role == ADMIN_ROLE:
                 self.page.snack_bar = ft.SnackBar(
                     content=ft.Text("Нельзя снять роль администратора с последнего администратора"))
                 self.page.snack_bar.open = True
@@ -345,8 +346,8 @@ class UsersPage(ft.Column):
             self.page.update()
             return
         target = get_user_by_id(user_id)
-        if target and target[2] == "Администратор":
-            admins = [u for u in get_users() if u[2] == "Администратор"]
+        if target and target[2] == ADMIN_ROLE:
+            admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
             if len(admins) <= 1:
                 self.page.snack_bar = ft.SnackBar(
                     content=ft.Text("Нельзя удалить последнего администратора"))
@@ -1994,16 +1995,7 @@ class ShowStudentsPage(ft.Column):
         self.page.update()
 
 
-# Поля личного дела, доступные для редактирования (все должны входить в
-# STUDENT_FIELDS database.py — там же белый список для защиты SQL)
-EDITABLE_STUDENT_FIELDS = [
-    "o_surname", "o_name", "o_lastname", "o_course", "o_group_name",
-    "o_gender", "o_age", "o_date_of_birth", "o_place_of_birth",
-    "o_citizenship", "o_nationality", "o_religion", "o_marital_status",
-    "kontact_residential_address", "kontact_number", "kontact_email",
-    "ld_passport_series", "ld_passport_number", "ld_vb_personal_number",
-    "if_social_origin", "if_family_composition", "if_number_of_children",
-]
+# EDITABLE_STUDENT_FIELDS импортируется из constants.py
 
 
 class EditStudentPage(ft.Column):

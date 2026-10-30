@@ -1,13 +1,46 @@
 import os
+import re
 import sqlite3
 from datetime import datetime
 
+from constants import ADMIN_ROLE, DEFAULT_ROLE
 from security import hash_password, verify_password, needs_migration
 
 # Абсолютный путь к файлу базы данных (не зависит от текущей директории,
 # из которой запущено приложение — раньше БД «терялась» при запуске из другой папки)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'kanzler.db')
+
+# Имя таблицы только из разрешённых символов — защита от SQL-инъекций
+# в служебных запросах PRAGMA (имя колонки подставить параметром нельзя).
+_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def table_columns(table):
+    """Возвращает множество имён колонок таблицы (для лёгких миграций)."""
+    if not _IDENTIFIER_RE.match(table):
+        raise ValueError(f"Некорректное имя таблицы: {table!r}")
+    conn = connect_to_db()
+    try:
+        return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+    finally:
+        conn.close()
+
+
+def ensure_column(table, column, decl="TEXT"):
+    """Добавляет колонку в таблицу, если её ещё нет (идемпотентно).
+
+    Используется миграциями схемы: старые файлы kanzler.db создавались без
+    части полей личного дела, и без этого шага сохранение курсанта падало бы
+    с «no such column». SQLite не поддерживает IF NOT EXISTS для ADD COLUMN,
+    поэтому проверка выполняется через PRAGMA table_info.
+    """
+    if not (_IDENTIFIER_RE.match(table) and _IDENTIFIER_RE.match(column)):
+        raise ValueError(f"Некорректные идентификаторы: {table!r}.{column!r}")
+    if column not in table_columns(table):
+        execute_query(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+        return True  # колонка была добавлена
+    return False
 
 
 # Подключение к базе данных SQLite
@@ -270,6 +303,9 @@ def init_db():
     """
     execute_query(query_subjects)
 
+    # Миграция схемы: доводим старые файлы БД к актуальному списку полей.
+    migrate_schema()
+
     # Добавление администратора по умолчанию (если его нет).
     # Пароль задаётся переменной окружения KANZLER_ADMIN_PASSWORD,
     # иначе генерируется случайный и выводится один раз при создании.
@@ -282,7 +318,7 @@ def init_db():
             print("[Канцлер] Создан пользователь 'admin'. "
                   f"Задайте свой пароль через меню 'Пользователи' или переменную "
                   f"KANZLER_ADMIN_PASSWORD. Временный пароль: {admin_password}")
-        add_user("admin", admin_password, "Администратор")
+        add_user("admin", admin_password, ADMIN_ROLE)
 
 # Логирование действия
 def log_action(username, action):
@@ -309,7 +345,7 @@ def check_user(username, password):
     return [(user_id, db_username, role)]
 
 # Добавление нового пользователя (пароль сохраняется только как хеш)
-def add_user(username, password, role="Пользователь"):
+def add_user(username, password, role=DEFAULT_ROLE):
     query = "INSERT INTO users (username, password, role) VALUES (?, ?, ?)"
     execute_query(query, (username, hash_password(password), role))
 
@@ -464,6 +500,22 @@ STUDENT_FIELDS = [
     "rd_mother_passport_place_given", "rd_mother_passport_unit_code_given",
     "rd_mother_number", "rd_other_info",
 ]
+
+
+def migrate_schema():
+    """Лёгкая миграция схемы: добавляет в старые БД недостающие колонки.
+
+    Идемпотентна и безопасна для повторных запусков: ensure_column проверяет
+    наличие колонки через PRAGMA table_info перед ALTER TABLE. Вызывается из
+    init_db() после создания таблиц.
+    """
+    added = []
+    for field in STUDENT_FIELDS:
+        if ensure_column("students", field):
+            added.append(field)
+    if added:
+        print(f"[Канцлер] Миграция схемы: добавлено колонок в students: {len(added)}")
+    return added
 
 
 def update_student(student_id, student_data):
