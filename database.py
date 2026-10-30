@@ -1,9 +1,19 @@
+import os
 import sqlite3
 from datetime import datetime
 
+from security import hash_password, verify_password, needs_migration
+
+# Абсолютный путь к файлу базы данных (не зависит от текущей директории,
+# из которой запущено приложение — раньше БД «терялась» при запуске из другой папки)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'kanzler.db')
+
+
 # Подключение к базе данных SQLite
 def connect_to_db():
-    conn = sqlite3.connect('kanzler.db')  # Файл базы данных
+    conn = sqlite3.connect(DB_PATH)  # Файл базы данных
+    conn.execute("PRAGMA foreign_keys = ON")  # включаем контроль внешних ключей
     return conn
 
 # Функция для выполнения SQL-запросов
@@ -257,10 +267,19 @@ def init_db():
     """
     execute_query(query_subjects)
 
-    # Добавление тестового администратора (если его нет)
+    # Добавление администратора по умолчанию (если его нет).
+    # Пароль задаётся переменной окружения KANZLER_ADMIN_PASSWORD,
+    # иначе генерируется случайный и выводится один раз при создании.
     test_user_query = "SELECT * FROM users WHERE username = 'admin'"
     if not execute_query(test_user_query, fetch=True):
-        execute_query("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ("admin", "admin", "Администратор"))
+        admin_password = os.environ.get("KANZLER_ADMIN_PASSWORD")
+        if not admin_password:
+            import secrets
+            admin_password = secrets.token_urlsafe(12)
+            print("[Канцлер] Создан пользователь 'admin'. "
+                  f"Задайте свой пароль через меню 'Пользователи' или переменную "
+                  f"KANZLER_ADMIN_PASSWORD. Временный пароль: {admin_password}")
+        add_user("admin", admin_password, "Администратор")
 
 # Логирование действия
 def log_action(username, action):
@@ -270,14 +289,31 @@ def log_action(username, action):
 
 # Проверка пользователя с возвратом роли
 # Возвращает список кортежей (id, username, role) либо None, если пользователь не найден.
+# Пароли хранятся в виде PBKDF2-хешей; устаревшие открытые пароли
+# прозрачно мигрируются в хеши при первой успешной авторизации.
 def check_user(username, password):
-    query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
-    return execute_query(query, (username, password), fetch=True)
+    rows = execute_query(
+        "SELECT id, username, role, password FROM users WHERE username = ?",
+        (username,), fetch=True)
+    if not rows:
+        return None
+    user_id, db_username, role, stored_password = rows[0]
+    if not verify_password(password, stored_password):
+        return None
+    if needs_migration(stored_password):
+        execute_query("UPDATE users SET password = ? WHERE id = ?",
+                      (hash_password(password), user_id))
+    return [(user_id, db_username, role)]
 
-# Добавление нового пользователя
+# Добавление нового пользователя (пароль сохраняется только как хеш)
 def add_user(username, password, role="Пользователь"):
     query = "INSERT INTO users (username, password, role) VALUES (?, ?, ?)"
-    execute_query(query, (username, password, role))
+    execute_query(query, (username, hash_password(password), role))
+
+# Смена пароля пользователя
+def update_user_password(user_id, new_password):
+    query = "UPDATE users SET password = ? WHERE id = ?"
+    execute_query(query, (hash_password(new_password), user_id))
 
 # Удаление пользователя
 def delete_user(user_id):
@@ -288,6 +324,12 @@ def delete_user(user_id):
 def update_user_role(user_id, new_role):
     query = "UPDATE users SET role = ? WHERE id = ?"
     execute_query(query, (new_role, user_id))
+
+# Получение одного пользователя по id (без поля пароля)
+def get_user_by_id(user_id):
+    rows = execute_query(
+        "SELECT id, username, role FROM users WHERE id = ?", (user_id,), fetch=True)
+    return rows[0] if rows else None
 
 # Получение списка пользователей
 def get_users():
