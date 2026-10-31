@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import show_snack
 
 
 class EncouragementWorkPage(ft.Column):
@@ -33,7 +34,7 @@ class EncouragementWorkPage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
         self.encouragement_type_field = ft.Dropdown(
             label="Тип поощерения",
@@ -62,7 +63,7 @@ class EncouragementWorkPage(ft.Column):
         self.date_order_number_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
 
         # Кнопка для добавления поощерения
-        self.add_penalty_button = ft.ElevatedButton("Добавить поощерение", on_click=self.add_penalty_click)
+        self.add_penalty_button = ft.FilledButton("Добавить поощерение", on_click=self.add_penalty_click)
 
         # Таблица для отображения поощерений
         self.penalties_table = ft.DataTable(
@@ -77,7 +78,7 @@ class EncouragementWorkPage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Добавление поощерения", size=20, weight="bold"),
@@ -138,14 +139,12 @@ class EncouragementWorkPage(ft.Column):
             self.update_penalties_table(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбран курсант: {selected_student_text}"))
             self._page.update()
 
     def add_penalty_click(self, e):
         if not self.selected_student_id:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите курсанта"))
             self._page.update()
             return
 
@@ -157,8 +156,7 @@ class EncouragementWorkPage(ft.Column):
 
 
         if not date_str or not encouragement_type or not issued_by or not reason:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните все поля"))
             self._page.update()
             return
 
@@ -166,8 +164,7 @@ class EncouragementWorkPage(ft.Column):
         try:
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self._page.update()
             return
 
@@ -184,8 +181,7 @@ class EncouragementWorkPage(ft.Column):
         self.date_field.value = ""
         self.order_number_field.value = ""
 
-        self._page.snack_bar = ft.SnackBar(content=ft.Text("Поощерение успешно добавлено"))
-        self._page.snack_bar.open = True
+        show_snack(self._page, ft.Text("Поощерение успешно добавлено"))
         self._page.update()
 
     def update_encouragements_table(self, student_id):
@@ -235,7 +231,7 @@ class PenaltyWorkPage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Поля для ввода данных о взыскании
@@ -263,7 +259,7 @@ class PenaltyWorkPage(ft.Column):
         self.order_number_field = ft.TextField(label="Номер приказа", width=250)
         self.date_order_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
         # Кнопка для добавления взыскания
-        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.add_penalty_click)
+        self.add_penalty_button = ft.FilledButton("Добавить взыскание", on_click=self.add_penalty_click)
 
         # Таблица для отображения взысканий
         self.penalties_table = ft.DataTable(
@@ -279,7 +275,7 @@ class PenaltyWorkPage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Добавление взысканий", size=20, weight="bold"),
@@ -341,14 +337,12 @@ class PenaltyWorkPage(ft.Column):
             self.update_penalties_table(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбран курсант: {selected_student_text}"))
             self._page.update()
 
     def add_penalty_click(self, e):
         if not self.selected_student_id:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите курсанта"))
             self._page.update()
             return
 
@@ -361,8 +355,7 @@ class PenaltyWorkPage(ft.Column):
         order_number = self.order_number_field.value
 
         if not date_str or not penalty_type or not issued_by or not reason:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните все поля"))
             self._page.update()
             return
 
@@ -371,8 +364,7 @@ class PenaltyWorkPage(ft.Column):
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
             date_r_obj = datetime.strptime(date_reason, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self._page.update()
             return
 
@@ -390,8 +382,7 @@ class PenaltyWorkPage(ft.Column):
         self.date_field.value = ""
         self.order_number_field.value = ""
 
-        self._page.snack_bar = ft.SnackBar(content=ft.Text("Взыскание успешно добавлено"))
-        self._page.snack_bar.open = True
+        show_snack(self._page, ft.Text("Взыскание успешно добавлено"))
         self._page.update()
 
     def update_penalties_table(self, student_id):

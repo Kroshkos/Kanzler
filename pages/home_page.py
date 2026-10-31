@@ -31,13 +31,13 @@ class KantslerApp(ft.Column):
         self.username = session_get(self._page, "username")
         
         # Кнопки основного меню
-        self.search_button = ft.ElevatedButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
-        self.kadri_button = ft.ElevatedButton("Кадровая работа", width=300, on_click=self.kadri_work_click)
-        self.studi_button = ft.ElevatedButton("Учебная работа", width=300, on_click=self.studi_work_click)
-        self.vpr_button = ft.ElevatedButton("Военно-политическая работа", width=300, on_click=self.vpr_click)
-        self.premia_button = ft.ElevatedButton("Премии", width=300, on_click=self.premia_click)
-        self.personal_file_button = ft.ElevatedButton("Личное дело", width=300, on_click=self.personal_file_click)
-        self.logout_button = ft.ElevatedButton("Выход", width=150, on_click=self.logout_click)  # Уменьшаем ширину кнопки "Выход"
+        self.search_button = ft.FilledButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
+        self.kadri_button = ft.FilledButton("Кадровая работа", width=300, on_click=self.kadri_work_click)
+        self.studi_button = ft.FilledButton("Учебная работа", width=300, on_click=self.studi_work_click)
+        self.vpr_button = ft.FilledButton("Военно-политическая работа", width=300, on_click=self.vpr_click)
+        self.premia_button = ft.FilledButton("Премии", width=300, on_click=self.premia_click)
+        self.personal_file_button = ft.FilledButton("Личное дело", width=300, on_click=self.personal_file_click)
+        self.logout_button = ft.FilledButton("Выход", width=150, on_click=self.logout_click)  # Уменьшаем ширину кнопки "Выход"
 
         if self.kadri_button is None:
             raise ValueError("Kadri button is null")
@@ -80,8 +80,8 @@ class KantslerApp(ft.Column):
         # Добавляем кнопки для администратора, если роль соответствует
         self.role = session_get(page, "role")
         if self.role == ADMIN_ROLE:
-            self.users_button = ft.ElevatedButton("Пользователи", width=300, on_click=self.users_click)
-            self.logs_button = ft.ElevatedButton("Журнал", width=300, on_click=self.logs_click)
+            self.users_button = ft.FilledButton("Пользователи", width=300, on_click=self.users_click)
+            self.logs_button = ft.FilledButton("Журнал", width=300, on_click=self.logs_click)
             self.controls.extend([self.users_button, self.logs_button])
         
         self.controls.append(ft.Divider())

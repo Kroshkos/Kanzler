@@ -13,7 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
-from utils import session_get, session_set, session_clear
+from utils import session_get, session_set, session_clear, show_snack
 
 
 class LogsPage(ft.Column):
@@ -44,11 +44,11 @@ class LogsPage(ft.Column):
                 ft.dropdown.Option("Все строки"),
             ],
             value="10",  # Значение по умолчанию
-            on_change=self.filter_logs
+            on_select=self.filter_logs
         )
 
         # Кнопка для экспорта в txt
-        self.export_button = ft.ElevatedButton("Экспорт в TXT", width=150, on_click=self.export_to_txt)
+        self.export_button = ft.FilledButton("Экспорт в TXT", width=150, on_click=self.export_to_txt)
 
         # Таблица логов
         self.logs_table = ft.DataTable(
@@ -61,7 +61,7 @@ class LogsPage(ft.Column):
         )
 
         # Кнопка "Назад"
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         # Составляем интерфейс
         self.controls = [
@@ -97,8 +97,7 @@ class LogsPage(ft.Column):
                 selected_date = datetime.strptime(selected_date, "%d.%m.%Y").strftime("%Y-%m-%d")
                 logs = [log for log in logs if log[0].startswith(selected_date)]
             except ValueError:
-                self._page.snack_bar = ft.SnackBar(content=ft.Text("Неверный формат даты. Используйте ДД.ММ.ГГГГ"))
-                self._page.snack_bar.open = True
+                show_snack(self._page, ft.Text("Неверный формат даты. Используйте ДД.ММ.ГГГГ"))
                 self._page.update()
                 return
 
@@ -151,8 +150,7 @@ class LogsPage(ft.Column):
         if file_path:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(log_text)
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Логи сохранены в: {file_path}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Логи сохранены в: {file_path}"))
             self._page.update()
 
     def back_click(self, e):

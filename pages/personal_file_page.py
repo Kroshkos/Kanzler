@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import show_snack
 
 
 class PersonalFilePage(ft.Column):
@@ -34,14 +35,14 @@ class PersonalFilePage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Контейнер для отображения данных курсанта
         self.student_info_container = ft.Column()
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         # Определяем порядок элементов, как в примере
         self.controls = [
@@ -98,8 +99,7 @@ class PersonalFilePage(ft.Column):
             self.load_student_data(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбран курсант: {selected_student_text}"))
             self._page.update()
 
     def load_student_data(self, student_id):
@@ -139,12 +139,14 @@ class PersonalFilePage(ft.Column):
                 base64_string = student_data[24].strip()  # Удаляем лишние пробелы и переносы
 
                 if is_valid_base64(base64_string):
+                    # В Flet >= 0.80 параметр src_base64 удалён: base64 передаётся
+                    # через src в формате data-URI.
                     photo_container.controls.append(
                         ft.Image(
-                            src_base64=base64_string,
+                            src=f"data:image/jpeg;base64,{base64_string}",
                             width=300,
                             height=400,
-                            fit=ft.ImageFit.COVER,
+                            fit=ft.BoxFit.COVER,
                             border_radius=10,
                         )
                     )
@@ -153,10 +155,10 @@ class PersonalFilePage(ft.Column):
                     if is_valid_base64(base64_string):
                         photo_container.controls.append(
                             ft.Image(
-                                src_base64=base64_string,
+                                src=f"data:image/jpeg;base64,{base64_string}",
                                 width=300,
                                 height=400,
-                                fit=ft.ImageFit.COVER,
+                                fit=ft.BoxFit.COVER,
                                 border_radius=10,
                             )
                         )
@@ -282,11 +284,11 @@ class PersonalFilePage(ft.Column):
             button_card =ft.Container(
                     content=ft.Column(
                         [
-                            ft.ElevatedButton("Оценка успеваемости", height=55, width=270),
-                            ft.ElevatedButton("Состояние личной дисциплины", height=55, width=270),
-                            ft.ElevatedButton("Командно - методические навыки", height=55, width=270),
-                            ft.ElevatedButton("Научная деятельность", height=55, width=270),
-                            ft.ElevatedButton("Физическая подготовленность", height=55, width=270),
+                            ft.FilledButton("Оценка успеваемости", height=55, width=270),
+                            ft.FilledButton("Состояние личной дисциплины", height=55, width=270),
+                            ft.FilledButton("Командно - методические навыки", height=55, width=270),
+                            ft.FilledButton("Научная деятельность", height=55, width=270),
+                            ft.FilledButton("Физическая подготовленность", height=55, width=270),
 
                         ],
                         spacing=10,
@@ -298,11 +300,11 @@ class PersonalFilePage(ft.Column):
             button_botom_card =ft.Container(
                     content=ft.Column(
                         [
-                            ft.ElevatedButton("Социальный портрет", height=55, width=350),
-                            ft.ElevatedButton("Данные документов", height=55, width=350),
-                            ft.ElevatedButton("Данные родителей, родственников", height=55, width=350),
-                            ft.ElevatedButton("Грубые дисциплинарные проступки, травмы", height=55, width=350),
-                            ft.ElevatedButton("Справка - объективка", height=55, width=350),
+                            ft.FilledButton("Социальный портрет", height=55, width=350),
+                            ft.FilledButton("Данные документов", height=55, width=350),
+                            ft.FilledButton("Данные родителей, родственников", height=55, width=350),
+                            ft.FilledButton("Грубые дисциплинарные проступки, травмы", height=55, width=350),
+                            ft.FilledButton("Справка - объективка", height=55, width=350),
 
                         ],
                         spacing=10,
