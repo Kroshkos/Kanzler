@@ -21,8 +21,8 @@ class LogsPage(ft.Column):
             scroll=ft.ScrollMode.AUTO,  # Включаем прокрутку страницы
             expand=True                # Растягиваем страницу для корректной прокрутки
         )
-        self.page = page
-        self.username = self.page.session.get("username")
+        self._page = page
+        self.username = self._page.session.get("username")
 
         # Поле для выбора даты
         self.date_picker = ft.TextField(
@@ -96,9 +96,9 @@ class LogsPage(ft.Column):
                 selected_date = datetime.strptime(selected_date, "%d.%m.%Y").strftime("%Y-%m-%d")
                 logs = [log for log in logs if log[0].startswith(selected_date)]
             except ValueError:
-                self.page.snack_bar = ft.SnackBar(content=ft.Text("Неверный формат даты. Используйте ДД.ММ.ГГГГ"))
-                self.page.snack_bar.open = True
-                self.page.update()
+                self._page.snack_bar = ft.SnackBar(content=ft.Text("Неверный формат даты. Используйте ДД.ММ.ГГГГ"))
+                self._page.snack_bar.open = True
+                self._page.update()
                 return
 
         # Ограничение количества строк
@@ -118,7 +118,7 @@ class LogsPage(ft.Column):
                     ]
                 )
             )
-        self.page.update()
+        self._page.update()
 
     def filter_logs(self, e):
         """Обработчик изменения даты или количества строк."""
@@ -150,12 +150,12 @@ class LogsPage(ft.Column):
         if file_path:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(log_text)
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Логи сохранены в: {file_path}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Логи сохранены в: {file_path}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def back_click(self, e):
         log_action(self.username, "Возврат на главную страницу из журнала")
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()

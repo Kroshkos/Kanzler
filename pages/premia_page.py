@@ -18,7 +18,7 @@ from pages.registry import get_page
 class PremiaWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -79,9 +79,9 @@ class PremiaWorkPage(ft.Column):
         semester = self.semester_dropdown.value
 
         if not course or not start_date_str or not end_date_str or not semester:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Преобразуем даты из DD.MM.YYYY в YYYY-MM-DD
@@ -89,9 +89,9 @@ class PremiaWorkPage(ft.Column):
             start_date = datetime.strptime(start_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
             end_date = datetime.strptime(end_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Получаем список курсантов выбранного курса
@@ -200,8 +200,8 @@ class PremiaWorkPage(ft.Column):
                     ]
                 )
             )
-            log_action(self.page.session.get("username"), f"Созадана премия для курса {course} за семестр {semester} и период {start_date} - {end_date}")
-        self.page.update()
+            log_action(self._page.session.get("username"), f"Созадана премия для курса {course} за семестр {semester} и период {start_date} - {end_date}")
+        self._page.update()
 
     def export_to_excel(self, e):
         from tkinter import filedialog, Tk
@@ -245,11 +245,11 @@ class PremiaWorkPage(ft.Column):
                     adjusted_width = (max_length + 2) * 1.2  # Добавляем небольшой отступ
                     worksheet.column_dimensions[column_letter].width = adjusted_width
 
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Файл сохранен: {file_path}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Файл сохранен: {file_path}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()

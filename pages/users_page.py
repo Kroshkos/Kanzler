@@ -26,8 +26,8 @@ class UsersPage(ft.Column):
         if page.session.get("role") != ADMIN_ROLE:
             self.controls = [ft.Text("Недостаточно прав для управления пользователями", color="red")]
             return
-        self.page = page
-        self.username = self.page.session.get("username")
+        self._page = page
+        self.username = self._page.session.get("username")
 
         self.new_username = ft.TextField(label="Имя пользователя", width=300)
         self.new_password = ft.TextField(label="Пароль", width=300, password=True)
@@ -62,7 +62,7 @@ class UsersPage(ft.Column):
 
     def load_users(self):
         users = get_users()
-        current_id = self.page.session.get("user_id")
+        current_id = self._page.session.get("user_id")
         self.users_table.rows = []
         for user in users:
             user_id, username, role = user
@@ -93,25 +93,25 @@ class UsersPage(ft.Column):
         if role not in self.ROLES:
             role = "Пользователь"
         if not username or not password:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните имя пользователя и пароль"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните имя пользователя и пароль"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
         try:
             add_user(username, password, role)
         except Exception:
             # UNIQUE constraint violation — пользователь с таким именем уже существует
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь '{username}' уже существует"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь '{username}' уже существует"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
-        log_action(self.page.session.get("username"), f"Добавлен пользователь {username} с ролью {role}")
+        log_action(self._page.session.get("username"), f"Добавлен пользователь {username} с ролью {role}")
         self.new_username.value = ""
         self.new_password.value = ""
         self.load_users()
-        self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь {username} добавлен"))
-        self.page.snack_bar.open = True
-        self.page.update()
+        self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь {username} добавлен"))
+        self._page.snack_bar.open = True
+        self._page.update()
 
     def change_password_click(self, e):
         """Смена пароля: новый пароль хешируется перед сохранением."""
@@ -121,17 +121,17 @@ class UsersPage(ft.Column):
             return
         new_password = self.new_password.value.strip()
         if not new_password:
-            self.page.snack_bar = ft.SnackBar(
+            self._page.snack_bar = ft.SnackBar(
                 content=ft.Text("Введите новый пароль в поле 'Пароль' и повторите нажатие"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar.open = True
+            self._page.update()
             return
         update_user_password(user_id, new_password)
-        log_action(self.page.session.get("username"), f"Изменён пароль пользователя ID {user_id}")
+        log_action(self._page.session.get("username"), f"Изменён пароль пользователя ID {user_id}")
         self.new_password.value = ""
-        self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Пароль пользователя '{target[1]}' обновлён"))
-        self.page.snack_bar.open = True
-        self.page.update()
+        self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пароль пользователя '{target[1]}' обновлён"))
+        self._page.snack_bar.open = True
+        self._page.update()
 
     def change_role_click(self, e):
         user_id = int(e.control.data)
@@ -144,46 +144,46 @@ class UsersPage(ft.Column):
         if new_role != ADMIN_ROLE:
             admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
             if len(admins) <= 1 and current_role == ADMIN_ROLE:
-                self.page.snack_bar = ft.SnackBar(
+                self._page.snack_bar = ft.SnackBar(
                     content=ft.Text("Нельзя снять роль администратора с последнего администратора"))
-                self.page.snack_bar.open = True
-                self.page.update()
+                self._page.snack_bar.open = True
+                self._page.update()
                 return
         # Нельзя менять собственную роль (иначе можно случайно потерять доступ)
-        if user_id == self.page.session.get("user_id"):
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя изменить собственную роль"))
-            self.page.snack_bar.open = True
-            self.page.update()
+        if user_id == self._page.session.get("user_id"):
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя изменить собственную роль"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
         update_user_role(user_id, new_role)
-        log_action(self.page.session.get("username"), f"Изменена роль пользователя с ID {user_id} на {new_role}")
+        log_action(self._page.session.get("username"), f"Изменена роль пользователя с ID {user_id} на {new_role}")
         self.load_users()
-        self.page.update()
+        self._page.update()
 
     def delete_user_click(self, e):
         user_id = int(e.control.data)
         # Повторная серверная проверка прав (UI может быть обойдён)
-        if user_id == self.page.session.get("user_id"):
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя удалить собственного пользователя"))
-            self.page.snack_bar.open = True
-            self.page.update()
+        if user_id == self._page.session.get("user_id"):
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя удалить собственного пользователя"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
         target = get_user_by_id(user_id)
         if target and target[2] == ADMIN_ROLE:
             admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
             if len(admins) <= 1:
-                self.page.snack_bar = ft.SnackBar(
+                self._page.snack_bar = ft.SnackBar(
                     content=ft.Text("Нельзя удалить последнего администратора"))
-                self.page.snack_bar.open = True
-                self.page.update()
+                self._page.snack_bar.open = True
+                self._page.update()
                 return
         delete_user(user_id)
-        log_action(self.page.session.get("username"), f"Удален пользователь с ID {user_id}")
+        log_action(self._page.session.get("username"), f"Удален пользователь с ID {user_id}")
         self.load_users()
-        self.page.update()
+        self._page.update()
 
     def back_click(self, e):
         log_action(self.username, "Возврат на главную страницу из управления пользователями")
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()

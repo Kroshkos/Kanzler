@@ -18,7 +18,7 @@ from pages.registry import get_page
 class PositionChangePage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -115,7 +115,7 @@ class PositionChangePage(ft.Column):
             self.student_dropdown.options = []
             self.student_dropdown.visible = False
 
-        self.page.update()
+        self._page.update()
 
     def select_student(self, e):
         # Получаем выбранного курсанта из выпадающего списка
@@ -134,15 +134,15 @@ class PositionChangePage(ft.Column):
             self.update_position_history_table(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def change_position_click(self, e):
         if not self.selected_student_id:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         position = self.position_field.value
@@ -151,23 +151,23 @@ class PositionChangePage(ft.Column):
         order_number = self.order_number_field.value
 
         if not position or not date_str or not assigned_by or not order_number:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
         try:
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Добавляем запись об изменении должности в базу данных
         repo.add_position(self.selected_student_id, position, assigned_by, date_obj, order_number)
-        log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
+        log_action(self._page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_position_history_table(self.selected_student_id)
@@ -178,9 +178,9 @@ class PositionChangePage(ft.Column):
         self.assigned_by_field.value = ""
         self.order_number_field.value = ""
 
-        self.page.snack_bar = ft.SnackBar(content=ft.Text("Должность успешно изменена"))
-        self.page.snack_bar.open = True
-        self.page.update()
+        self._page.snack_bar = ft.SnackBar(content=ft.Text("Должность успешно изменена"))
+        self._page.snack_bar.open = True
+        self._page.update()
 
     def update_position_history_table(self, student_id):
         # Получаем историю изменений должностей для курсанта
@@ -202,17 +202,17 @@ class PositionChangePage(ft.Column):
                 )
             )
 
-        self.page.update()
+        self._page.update()
 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KadriWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KadriWorkPage")(self._page))
+        self._page.update()
 
 class RankChangePage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -319,7 +319,7 @@ class RankChangePage(ft.Column):
             self.student_dropdown.options = []
             self.student_dropdown.visible = False
 
-        self.page.update()
+        self._page.update()
 
     def select_student(self, e):
         # Получаем выбранного курсанта из выпадающего списка
@@ -338,15 +338,15 @@ class RankChangePage(ft.Column):
             self.update_rank_history_table(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def change_position_click(self, e):
         if not self.selected_student_id:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите курсанта"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         rank = self.rank_field.value
@@ -355,23 +355,23 @@ class RankChangePage(ft.Column):
         order_number = self.order_number_field.value
 
         if not rank or not date_str or not assigned_by or not order_number:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
         try:
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Добавляем запись об изменении звания в базу данных
         repo.add_rank(self.selected_student_id, rank, assigned_by, date_obj, order_number)
-        log_action(self.page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
+        log_action(self._page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_rank_history_table(self.selected_student_id)
@@ -382,9 +382,9 @@ class RankChangePage(ft.Column):
         self.date_field.value = ""
         self.order_number_field.value = ""
 
-        self.page.snack_bar = ft.SnackBar(content=ft.Text("Звание успешно изменено"))
-        self.page.snack_bar.open = True
-        self.page.update()
+        self._page.snack_bar = ft.SnackBar(content=ft.Text("Звание успешно изменено"))
+        self._page.snack_bar.open = True
+        self._page.update()
 
     def update_rank_history_table(self, student_id):
         # Получаем историю изменений званий для курсанта
@@ -407,9 +407,9 @@ class RankChangePage(ft.Column):
                 )
             )
 
-        self.page.update()
+        self._page.update()
 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KadriWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KadriWorkPage")(self._page))
+        self._page.update()
