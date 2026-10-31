@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class KantslerApp(ft.Column):
@@ -21,13 +22,13 @@ class KantslerApp(ft.Column):
         if page is None:
             raise ValueError("Page is null")
         # Защита от прямого входа без авторизации (например, вызов из консоли/отладки)
-        if not page.session.get("username"):
+        if not session_get(page, "username"):
             page.controls.clear()
             page.add(get_page("LoginPage")(page))
             page.update()
             return
         self._page = page
-        self.username = self._page.session.get("username")
+        self.username = session_get(self._page, "username")
         
         # Кнопки основного меню
         self.search_button = ft.ElevatedButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
@@ -77,7 +78,7 @@ class KantslerApp(ft.Column):
         ]
 
         # Добавляем кнопки для администратора, если роль соответствует
-        self.role = page.session.get("role")
+        self.role = session_get(page, "role")
         if self.role == ADMIN_ROLE:
             self.users_button = ft.ElevatedButton("Пользователи", width=300, on_click=self.users_click)
             self.logs_button = ft.ElevatedButton("Журнал", width=300, on_click=self.logs_click)
@@ -137,7 +138,7 @@ class KantslerApp(ft.Column):
     # Обработчик для кнопки выхода
     def logout_click(self, e):
         log_action(self.username, "Выход из учетной записи")
-        self._page.session.clear()  # Очищаем сессию
+        session_clear(self._page)  # Очищаем сессию
         self._page.controls.clear()
         self._page.add(get_page("LoginPage")(self._page))  # Возвращаемся на страницу входа
         self._page.update()

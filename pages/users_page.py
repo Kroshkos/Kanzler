@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class UsersPage(ft.Column):
@@ -23,11 +24,11 @@ class UsersPage(ft.Column):
         super().__init__()
         # Страница доступна только администраторам; при попытке прямого
         # захода без прав возвращаемся в главное меню.
-        if page.session.get("role") != ADMIN_ROLE:
+        if session_get(page, "role") != ADMIN_ROLE:
             self.controls = [ft.Text("Недостаточно прав для управления пользователями", color="red")]
             return
         self._page = page
-        self.username = self._page.session.get("username")
+        self.username = session_get(self._page, "username")
 
         self.new_username = ft.TextField(label="Имя пользователя", width=300)
         self.new_password = ft.TextField(label="Пароль", width=300, password=True)
@@ -62,7 +63,7 @@ class UsersPage(ft.Column):
 
     def load_users(self):
         users = get_users()
-        current_id = self._page.session.get("user_id")
+        current_id = session_get(self._page, "user_id")
         self.users_table.rows = []
         for user in users:
             user_id, username, role = user
@@ -105,7 +106,7 @@ class UsersPage(ft.Column):
             self._page.snack_bar.open = True
             self._page.update()
             return
-        log_action(self._page.session.get("username"), f"Добавлен пользователь {username} с ролью {role}")
+        log_action(session_get(self._page, "username"), f"Добавлен пользователь {username} с ролью {role}")
         self.new_username.value = ""
         self.new_password.value = ""
         self.load_users()
@@ -127,7 +128,7 @@ class UsersPage(ft.Column):
             self._page.update()
             return
         update_user_password(user_id, new_password)
-        log_action(self._page.session.get("username"), f"Изменён пароль пользователя ID {user_id}")
+        log_action(session_get(self._page, "username"), f"Изменён пароль пользователя ID {user_id}")
         self.new_password.value = ""
         self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пароль пользователя '{target[1]}' обновлён"))
         self._page.snack_bar.open = True
@@ -150,20 +151,20 @@ class UsersPage(ft.Column):
                 self._page.update()
                 return
         # Нельзя менять собственную роль (иначе можно случайно потерять доступ)
-        if user_id == self._page.session.get("user_id"):
+        if user_id == session_get(self._page, "user_id"):
             self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя изменить собственную роль"))
             self._page.snack_bar.open = True
             self._page.update()
             return
         update_user_role(user_id, new_role)
-        log_action(self._page.session.get("username"), f"Изменена роль пользователя с ID {user_id} на {new_role}")
+        log_action(session_get(self._page, "username"), f"Изменена роль пользователя с ID {user_id} на {new_role}")
         self.load_users()
         self._page.update()
 
     def delete_user_click(self, e):
         user_id = int(e.control.data)
         # Повторная серверная проверка прав (UI может быть обойдён)
-        if user_id == self._page.session.get("user_id"):
+        if user_id == session_get(self._page, "user_id"):
             self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя удалить собственного пользователя"))
             self._page.snack_bar.open = True
             self._page.update()
@@ -178,7 +179,7 @@ class UsersPage(ft.Column):
                 self._page.update()
                 return
         delete_user(user_id)
-        log_action(self._page.session.get("username"), f"Удален пользователь с ID {user_id}")
+        log_action(session_get(self._page, "username"), f"Удален пользователь с ID {user_id}")
         self.load_users()
         self._page.update()
 

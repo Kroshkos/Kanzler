@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class PositionChangePage(ft.Column):
@@ -167,7 +168,7 @@ class PositionChangePage(ft.Column):
 
         # Добавляем запись об изменении должности в базу данных
         repo.add_position(self.selected_student_id, position, assigned_by, date_obj, order_number)
-        log_action(self._page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
+        session_get(log_action(self._page, "username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.position_history_table.rows[-1][0]} на {position}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_position_history_table(self.selected_student_id)
@@ -371,7 +372,7 @@ class RankChangePage(ft.Column):
 
         # Добавляем запись об изменении звания в базу данных
         repo.add_rank(self.selected_student_id, rank, assigned_by, date_obj, order_number)
-        log_action(self._page.session.get("username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
+        session_get(log_action(self._page, "username"), f"Добавлено изменение должности для студента {self.selected_student_id} c {self.rank_history_table.rows[-1][0]} на {rank}")
 
         # Обновляем таблицу с историей изменений должностей
         self.update_rank_history_table(self.selected_student_id)

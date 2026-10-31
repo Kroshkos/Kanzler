@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class LogsPage(ft.Column):
@@ -22,7 +23,7 @@ class LogsPage(ft.Column):
             expand=True                # Растягиваем страницу для корректной прокрутки
         )
         self._page = page
-        self.username = self._page.session.get("username")
+        self.username = session_get(self._page, "username")
 
         # Поле для выбора даты
         self.date_picker = ft.TextField(

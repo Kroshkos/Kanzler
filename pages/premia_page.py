@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class PremiaWorkPage(ft.Column):
@@ -200,7 +201,7 @@ class PremiaWorkPage(ft.Column):
                     ]
                 )
             )
-            log_action(self._page.session.get("username"), f"Созадана премия для курса {course} за семестр {semester} и период {start_date} - {end_date}")
+            log_action(session_get(self._page, "username"), f"Созадана премия для курса {course} за семестр {semester} и период {start_date} - {end_date}")
         self._page.update()
 
     def export_to_excel(self, e):

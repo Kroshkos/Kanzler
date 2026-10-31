@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class LoginPage(ft.Column):
@@ -60,9 +61,11 @@ class LoginPage(ft.Column):
             if user:
                 # check_user возвращает [(id, username, role)] — ровно 3 поля
                 user_id, username, role = user[0]
-                page.session.set("user_id", user_id)
-                page.session.set("username", username)
-                page.session.set("role", role)
+                # page.session — это SessionStorage (dict-подобное хранилище):
+                # значения сохраняются по ключам, читаются через .get()
+                session_set(page, "user_id", user_id)
+                session_set(page, "username", username)
+                session_set(page, "role", role)
                 log_action(username, "Вход в систему")
                 page.controls.clear()
                 page.add(get_page("KantslerApp")(page))
