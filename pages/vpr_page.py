@@ -62,7 +62,7 @@ class EncouragementWorkPage(ft.Column):
         self.date_order_number_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
 
         # Кнопка для добавления поощерения
-        self.add_penalty_button = ft.ElevatedButton("Добавить поощерение", on_click=self.add_penalty_click)
+        self.add_penalty_button = ft.FilledButton("Добавить поощерение", on_click=self.add_penalty_click)
 
         # Таблица для отображения поощерений
         self.penalties_table = ft.DataTable(
@@ -77,7 +77,7 @@ class EncouragementWorkPage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Добавление поощерения", size=20, weight="bold"),
@@ -263,7 +263,7 @@ class PenaltyWorkPage(ft.Column):
         self.order_number_field = ft.TextField(label="Номер приказа", width=250)
         self.date_order_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
         # Кнопка для добавления взыскания
-        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", on_click=self.add_penalty_click)
+        self.add_penalty_button = ft.FilledButton("Добавить взыскание", on_click=self.add_penalty_click)
 
         # Таблица для отображения взысканий
         self.penalties_table = ft.DataTable(
@@ -279,7 +279,7 @@ class PenaltyWorkPage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Добавление взысканий", size=20, weight="bold"),

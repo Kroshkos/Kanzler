@@ -61,7 +61,7 @@ class PositionChangePage(ft.Column):
         self.order_number_field = ft.TextField(label="Номер приказа", width=250)
 
         # Кнопка для изменения должности
-        self.change_position_button = ft.ElevatedButton("Изменить должность", on_click=self.change_position_click)
+        self.change_position_button = ft.FilledButton("Изменить должность", on_click=self.change_position_click)
 
         # Таблица для отображения истории изменений должностей
         self.position_history_table = ft.DataTable(
@@ -75,7 +75,7 @@ class PositionChangePage(ft.Column):
         )
         self.date_order_number_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Изменение должности", size=20, weight="bold"),
@@ -265,7 +265,7 @@ class RankChangePage(ft.Column):
         self.date_order_number_field = ft.Row([self.date_field, self.order_number_field], spacing=5)
 
         # Кнопка для изменения звания
-        self.change_position_button = ft.ElevatedButton("Изменить звание", on_click=self.change_position_click)
+        self.change_position_button = ft.FilledButton("Изменить звание", on_click=self.change_position_click)
 
         # Таблица для отображения истории изменений званий
         self.rank_history_table = ft.DataTable(
@@ -279,7 +279,7 @@ class RankChangePage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Изменение звания", size=20, weight="bold"),

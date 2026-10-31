@@ -28,7 +28,7 @@ class LoginPage(ft.Column):
         self._page = page
         self.username = ft.TextField(label="Имя пользователя", width=300)
         self.password = ft.TextField(label="Пароль", width=300, password=True)
-        self.login_button = ft.ElevatedButton("Войти", on_click=self.login_click)
+        self.login_button = ft.FilledButton("Войти", on_click=self.login_click)
         self.error_text = ft.Text(color="red")
         
         # Оборачиваем элементы в контейнер для дополнительного контроля выравнивания

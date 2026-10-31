@@ -36,10 +36,10 @@ class PremiaWorkPage(ft.Column):
             options=[ft.dropdown.Option(str(i)) for i in range(1, 13)],  # Предположим, что семестров 12
             width=300
         )
-        self.show_results_button = ft.ElevatedButton("Показать результаты", on_click=self.show_results_click)
+        self.show_results_button = ft.FilledButton("Показать результаты", on_click=self.show_results_click)
 
         # Кнопка для экспорта в Excel
-        self.export_button = ft.ElevatedButton("Экспорт в Excel", on_click=self.export_to_excel)
+        self.export_button = ft.FilledButton("Экспорт в Excel", on_click=self.export_to_excel)
 
         # Таблица для отображения результатов
         self.results_table = ft.DataTable(
@@ -58,7 +58,7 @@ class PremiaWorkPage(ft.Column):
         )
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Премии", size=20, weight="bold"),

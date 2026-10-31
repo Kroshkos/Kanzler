@@ -20,7 +20,7 @@ class StudiWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
         self._page = page            
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Учебная работа", size=20, weight="bold"),
@@ -40,11 +40,11 @@ class VprWorkPage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        self.add_encouragement_button = ft.ElevatedButton("Добавить поощрение", width=300, on_click=self.encouragement_click)
-        self.add_penalty_button = ft.ElevatedButton("Добавить взыскание", width=300, on_click=self.penalty_click)
+        self.add_encouragement_button = ft.FilledButton("Добавить поощрение", width=300, on_click=self.encouragement_click)
+        self.add_penalty_button = ft.FilledButton("Добавить взыскание", width=300, on_click=self.penalty_click)
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Военно-политическая работа", size=20, weight="bold"),
@@ -137,7 +137,7 @@ class SessionResultsPage(ft.Column):
             options=[ft.dropdown.Option(str(i)) for i in range(1, 13)], 
             width=300
         )
-        self.show_students_button = ft.ElevatedButton("Выставить оценки", on_click=self.show_students_click)
+        self.show_students_button = ft.FilledButton("Выставить оценки", on_click=self.show_students_click)
 
         self.students_table = ft.DataTable(
             columns=[
@@ -152,8 +152,8 @@ class SessionResultsPage(ft.Column):
         )
 
         # Кнопка для сохранения результатов
-        self.save_button = ft.ElevatedButton("Сохранить", on_click=self.save_results_click)
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.save_button = ft.FilledButton("Сохранить", on_click=self.save_results_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Результаты сессии", size=20, weight="bold"),

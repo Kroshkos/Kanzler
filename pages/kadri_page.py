@@ -22,11 +22,11 @@ class KadriWorkPage(ft.Column):
         if page is None:
             raise ValueError("Page is null")
         self._page = page
-        self.add_student_button = ft.ElevatedButton("Добавить курсанта", width=300, on_click=self.add_student_click)
-        self.show_students_button = ft.ElevatedButton("Показать курсанта", width=300, on_click=self.show_students_click)
-        self.change_position_button = ft.ElevatedButton("Изменить должность", width=300, on_click=self.go_to_position_change_page)
-        self.change_rank_button = ft.ElevatedButton("Изменить звание", width=300, on_click=self.go_to_rank_change_page)
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.add_student_button = ft.FilledButton("Добавить курсанта", width=300, on_click=self.add_student_click)
+        self.show_students_button = ft.FilledButton("Показать курсанта", width=300, on_click=self.show_students_click)
+        self.change_position_button = ft.FilledButton("Изменить должность", width=300, on_click=self.go_to_position_change_page)
+        self.change_rank_button = ft.FilledButton("Изменить звание", width=300, on_click=self.go_to_rank_change_page)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         if self.add_student_button is None:
             raise ValueError("Add student button is null")
@@ -83,8 +83,8 @@ class AddStudentPage(ft.Column):
         self.scroll = True  # Включаем прокрутку для Column
         self.expand = True  # Занимаем всё доступное пространство
 
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-        self.save_button = ft.ElevatedButton("Сохранить", on_click=self.save_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
+        self.save_button = ft.FilledButton("Сохранить", on_click=self.save_click)
 
         # Поле для загрузки фотографии
         self.photo_picker = ft.FilePicker(on_result=self.handle_photo_upload)
@@ -93,14 +93,16 @@ class AddStudentPage(ft.Column):
         self.photo_base64 = DEFAULT_PHOTO_BASE64  # Используем Base64 для изображения по умолчанию
 
         self.photo_preview = ft.Image(
-            src_base64=self.photo_base64,  # Используем Base64 для изображения
+            # В Flet >= 0.80 параметр src_base64 удалён: base64 передаётся
+            # через src в формате data-URI.
+            src=f"data:image/jpeg;base64,{self.photo_base64}",
             width=150,
             height=150,
-            fit=ft.ImageFit.COVER,
+            fit=ft.BoxFit.COVER,
             border_radius=10,
         )
 
-        self.upload_photo_button = ft.ElevatedButton(
+        self.upload_photo_button = ft.FilledButton(
             "Загрузить фотографию",
             on_click=lambda _: self.photo_picker.pick_files(
                 allow_multiple=False,
@@ -961,7 +963,7 @@ class AddStudentPage(ft.Column):
                 self.photo_base64 = base64.b64encode(image_file.read()).decode("utf-8")
 
             # Обновляем превью фотографии
-            self.photo_preview.src_base64 = self.photo_base64
+            self.photo_preview.src = f"data:image/jpeg;base64,{self.photo_base64}"
             self._page.update()
 
     def save_click(self, e):
@@ -1122,7 +1124,7 @@ class AddStudentPage(ft.Column):
             self.kontact_residential_address.value = ""
             self.kontact_number.value = ""
             self.kontact_email.value = ""
-            self.photo_preview.src_base64 = DEFAULT_PHOTO_BASE64
+            self.photo_preview.src = f"data:image/jpeg;base64,{DEFAULT_PHOTO_BASE64}"
             self.photo_base64 = DEFAULT_PHOTO_BASE64
             self.ld_passport_series.value = ""
             self.ld_pasport_number.value = ""
@@ -1238,8 +1240,8 @@ class ShowStudentsPage(ft.Column):
         self._page = page
         self.scroll = True
         self.expand = True
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
-        self.edit_button = ft.ElevatedButton(
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
+        self.edit_button = ft.FilledButton(
             "Редактировать выбранного", icon=ft.Icons.EDIT,
             on_click=self.edit_selected_click)
 
@@ -1326,7 +1328,7 @@ class EditStudentPage(ft.Column):
         if student is None:
             self.controls = [
                 ft.Text("Курсант не найден", size=20, color="red"),
-                ft.ElevatedButton("Назад", on_click=self.back_click),
+                ft.FilledButton("Назад", on_click=self.back_click),
             ]
             return
 
@@ -1392,9 +1394,9 @@ class EditStudentPage(ft.Column):
             self.fields[fname] = tf
             controls.append(tf)
 
-        self.save_button = ft.ElevatedButton("Сохранить изменения",
+        self.save_button = ft.FilledButton("Сохранить изменения",
                                              on_click=self.save_click)
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
         controls += [ft.Row([self.save_button, self.back_button])]
         self.controls = controls
 

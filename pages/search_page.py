@@ -53,10 +53,10 @@ class SearchPage(ft.Column):
         self.additional_fields_container = ft.Column()
         
         # Кнопка для выполнения поиска
-        self.search_button = ft.ElevatedButton("Искать", on_click=self.perform_search)
+        self.search_button = ft.FilledButton("Искать", on_click=self.perform_search)
         
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_to_main)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_to_main)
         
         # Контейнер для отображения результатов поиска
         self.results_container = ft.Column()

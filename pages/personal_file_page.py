@@ -41,7 +41,7 @@ class PersonalFilePage(ft.Column):
         self.student_info_container = ft.Column()
 
         # Кнопка для возврата на главную страницу
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         # Определяем порядок элементов, как в примере
         self.controls = [
@@ -282,11 +282,11 @@ class PersonalFilePage(ft.Column):
             button_card =ft.Container(
                     content=ft.Column(
                         [
-                            ft.ElevatedButton("Оценка успеваемости", height=55, width=270),
-                            ft.ElevatedButton("Состояние личной дисциплины", height=55, width=270),
-                            ft.ElevatedButton("Командно - методические навыки", height=55, width=270),
-                            ft.ElevatedButton("Научная деятельность", height=55, width=270),
-                            ft.ElevatedButton("Физическая подготовленность", height=55, width=270),
+                            ft.FilledButton("Оценка успеваемости", height=55, width=270),
+                            ft.FilledButton("Состояние личной дисциплины", height=55, width=270),
+                            ft.FilledButton("Командно - методические навыки", height=55, width=270),
+                            ft.FilledButton("Научная деятельность", height=55, width=270),
+                            ft.FilledButton("Физическая подготовленность", height=55, width=270),
 
                         ],
                         spacing=10,
@@ -298,11 +298,11 @@ class PersonalFilePage(ft.Column):
             button_botom_card =ft.Container(
                     content=ft.Column(
                         [
-                            ft.ElevatedButton("Социальный портрет", height=55, width=350),
-                            ft.ElevatedButton("Данные документов", height=55, width=350),
-                            ft.ElevatedButton("Данные родителей, родственников", height=55, width=350),
-                            ft.ElevatedButton("Грубые дисциплинарные проступки, травмы", height=55, width=350),
-                            ft.ElevatedButton("Справка - объективка", height=55, width=350),
+                            ft.FilledButton("Социальный портрет", height=55, width=350),
+                            ft.FilledButton("Данные документов", height=55, width=350),
+                            ft.FilledButton("Данные родителей, родственников", height=55, width=350),
+                            ft.FilledButton("Грубые дисциплинарные проступки, травмы", height=55, width=350),
+                            ft.FilledButton("Справка - объективка", height=55, width=350),
 
                         ],
                         spacing=10,

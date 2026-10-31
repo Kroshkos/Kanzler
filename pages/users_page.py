@@ -35,7 +35,7 @@ class UsersPage(ft.Column):
         self.new_role = ft.Dropdown(label="Роль", width=300, options=[
             ft.dropdown.Option(role) for role in self.ROLES
         ], value="Пользователь")
-        self.add_user_button = ft.ElevatedButton("Добавить пользователя", on_click=self.add_user_click)
+        self.add_user_button = ft.FilledButton("Добавить пользователя", on_click=self.add_user_click)
 
         self.users_table = ft.DataTable(
             columns=[
@@ -48,7 +48,7 @@ class UsersPage(ft.Column):
         )
         self.load_users()
 
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         self.controls = [
             ft.Text("Управление пользователями", size=20, weight="bold"),
@@ -68,14 +68,14 @@ class UsersPage(ft.Column):
         for user in users:
             user_id, username, role = user
             buttons = [
-                ft.ElevatedButton("Сменить пароль", data=user_id, on_click=self.change_password_click),
-                ft.ElevatedButton("Изменить роль", data=user_id, on_click=self.change_role_click),
+                ft.FilledButton("Сменить пароль", data=user_id, on_click=self.change_password_click),
+                ft.FilledButton("Изменить роль", data=user_id, on_click=self.change_role_click),
             ]
             # Запрещаем удалять собственную учётную запись и последнего администратора
             admin_ids = [u[0] for u in users if u[2] == ADMIN_ROLE]
             can_delete = user_id != current_id and not (role == ADMIN_ROLE and len(admin_ids) <= 1)
             if can_delete:
-                buttons.append(ft.ElevatedButton("Удалить", data=user_id, on_click=self.delete_user_click))
+                buttons.append(ft.FilledButton("Удалить", data=user_id, on_click=self.delete_user_click))
             self.users_table.rows.append(
                 ft.DataRow(
                     cells=[

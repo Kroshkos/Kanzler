@@ -48,7 +48,7 @@ class LogsPage(ft.Column):
         )
 
         # Кнопка для экспорта в txt
-        self.export_button = ft.ElevatedButton("Экспорт в TXT", width=150, on_click=self.export_to_txt)
+        self.export_button = ft.FilledButton("Экспорт в TXT", width=150, on_click=self.export_to_txt)
 
         # Таблица логов
         self.logs_table = ft.DataTable(
@@ -61,7 +61,7 @@ class LogsPage(ft.Column):
         )
 
         # Кнопка "Назад"
-        self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
+        self.back_button = ft.FilledButton("Назад", on_click=self.back_click)
 
         # Составляем интерфейс
         self.controls = [
