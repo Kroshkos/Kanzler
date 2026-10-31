@@ -13,7 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
-from utils import session_get, session_set, session_clear
+from utils import session_get, session_set, session_clear, show_snack
 
 
 class PremiaWorkPage(ft.Column):
@@ -80,8 +80,7 @@ class PremiaWorkPage(ft.Column):
         semester = self.semester_dropdown.value
 
         if not course or not start_date_str or not end_date_str or not semester:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните все поля"))
             self._page.update()
             return
 
@@ -90,8 +89,7 @@ class PremiaWorkPage(ft.Column):
             start_date = datetime.strptime(start_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
             end_date = datetime.strptime(end_date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self._page.update()
             return
 
@@ -246,8 +244,7 @@ class PremiaWorkPage(ft.Column):
                     adjusted_width = (max_length + 2) * 1.2  # Добавляем небольшой отступ
                     worksheet.column_dimensions[column_letter].width = adjusted_width
 
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Файл сохранен: {file_path}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Файл сохранен: {file_path}"))
             self._page.update()
 
     def back_click(self, e):

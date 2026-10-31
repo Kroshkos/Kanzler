@@ -13,7 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
-from utils import session_get, session_set, session_clear
+from utils import session_get, session_set, session_clear, show_snack
 
 
 class KadriWorkPage(ft.Column):
@@ -1219,13 +1219,11 @@ class AddStudentPage(ft.Column):
             self.rd_other_info.value = ""
 
             # Показываем сообщение успешного созранения
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Курсант успешно добавлен"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Курсант успешно добавлен"))
             self._page.update()
             log_action(session_get(self._page, "username"), f"Добавлен студент: {student_data['o_surname']} {student_data['o_name']} {student_data['o_lastname']}")
         except Exception as ex:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Ошибка: {ex}"))
             self._page.update()
 
     # Обработчик нажатия кнопки "Назад"
@@ -1289,15 +1287,11 @@ class ShowStudentsPage(ft.Column):
     def edit_selected_click(self, e):
         ids = self._selected_ids()
         if not ids:
-            self._page.snack_bar = ft.SnackBar(
-                content=ft.Text("Выберите курсанта галочкой в таблице"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите курсанта галочкой в таблице"))
             self._page.update()
             return
         if len(ids) > 1:
-            self._page.snack_bar = ft.SnackBar(
-                content=ft.Text("Можно выбрать только одного курсанта"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Можно выбрать только одного курсанта"))
             self._page.update()
             return
         self._page.controls.clear()
@@ -1429,15 +1423,13 @@ class EditStudentPage(ft.Column):
 
             ok = update_student_fields(self.student_id, updates)
             msg = "Изменения сохранены" if ok else "Нет изменённых полей"
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(msg))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(msg))
             self._page.update()
             if ok:
                 log_action(session_get(self._page, "username"),
                            f"Отредактирован студент ID {self.student_id}")
         except Exception as ex:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Ошибка: {ex}"))
             self._page.update()
 
     def back_click(self, e):

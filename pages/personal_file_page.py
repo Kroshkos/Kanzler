@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import show_snack
 
 
 class PersonalFilePage(ft.Column):
@@ -98,8 +99,7 @@ class PersonalFilePage(ft.Column):
             self.load_student_data(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбран курсант: {selected_student_text}"))
             self._page.update()
 
     def load_student_data(self, student_id):

@@ -50,3 +50,36 @@ def session_get(page: ft.Page, key: str, default=None):
 def session_clear(page: ft.Page):
     """Полностью очищает session-хранилище страницы (любая версия Flet)."""
     _session_store(page).clear()
+
+
+# --- Совместимость SnackBar между версиями Flet -----------------------------
+# * Flet 0.28.x: использовался атрибут page.snack_bar (присваивание + .open = True).
+# * Flet >= 0.70/1.0: page.snack_bar удалён; SnackBar добавляется в page.overlay,
+#   управляется свойством .open и автоматически удаляется из overlay после закрытия
+#   (on_close handler ниже).
+# Функция show_snack работает с обеими версиями API.
+
+
+def show_snack(page: ft.Page, message):
+    """Показывает SnackBar с текстом `message` (любая версия Flet)."""
+    text = message if isinstance(message, ft.Control) else ft.Text(str(message))
+    snack = ft.SnackBar(content=text)
+
+    if hasattr(page, "snack_bar"):  # старый API (Flet <= 0.28.x)
+        page.snack_bar = snack
+        page.snack_bar.open = True
+        page.update()
+        return
+
+    # Новый API (Flet >= 0.70 / 1.0): overlay-хранилище на странице
+    def _remove_from_overlay(e=None):
+        try:
+            page.overlay.remove(snack)
+        except ValueError:
+            pass
+        page.update()
+
+    snack.on_close = _remove_from_overlay
+    page.overlay.append(snack)
+    snack.open = True
+    page.update()

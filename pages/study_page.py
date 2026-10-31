@@ -13,7 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
-from utils import session_get, session_set, session_clear
+from utils import session_get, session_set, session_clear, show_snack
 
 
 class StudiWorkPage(ft.Column):
@@ -211,8 +211,7 @@ class SessionResultsPage(ft.Column):
             self.group_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
             # Показываем сообщение о выборе группы
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбрана группа: {selected_group}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбрана группа: {selected_group}"))
             self._page.update()
 
     def update_subject_dropdown(self, e):
@@ -246,8 +245,7 @@ class SessionResultsPage(ft.Column):
             self.subject_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
             # Показываем сообщение о выборе предмета
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран предмет: {selected_subject}"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Выбран предмет: {selected_subject}"))
             self._page.update()
 
     def get_groups_by_name_part(self, search_text):
@@ -256,14 +254,12 @@ class SessionResultsPage(ft.Column):
 
     def show_students_click(self, e):
         if not self.selected_group:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите группу"))
             self._page.update()
             return
 
         if not self.selected_subject:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите предмет"))
             self._page.update()
             return
 
@@ -272,8 +268,7 @@ class SessionResultsPage(ft.Column):
         typ_exam = self.type_exam_field.value
 
         if not statement_tip or not semester:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните все поля"))
             self._page.update()
             return
 
@@ -281,15 +276,13 @@ class SessionResultsPage(ft.Column):
         try:
             date_obj = datetime.strptime(self.date_field.value, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self._page.update()
             return
 
         # Проверяем, существует ли уже ведомость с такими же параметрами
         if statement_tip != "Индивидуальная" and self.check_statement_exists(self.selected_group, self.selected_subject, date_obj):
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Ведомость с такими параметрами уже существует для этой группы и даты"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Ведомость с такими параметрами уже существует для этой группы и даты"))
             self._page.update()
             return
 
@@ -411,14 +404,12 @@ class SessionResultsPage(ft.Column):
 
     def save_results_click(self, e):
         if not self.selected_group:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите группу"))
             self._page.update()
             return
 
         if not self.selected_subject:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Выберите предмет"))
             self._page.update()
             return
 
@@ -429,8 +420,7 @@ class SessionResultsPage(ft.Column):
         type_exam = self.type_exam_field.value
 
         if not date_str or not statement_number or not semester or not statement_tip or not type_exam:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните все поля"))
             self._page.update()
             return
 
@@ -438,8 +428,7 @@ class SessionResultsPage(ft.Column):
         try:
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
             self._page.update()
             return
 
@@ -469,8 +458,7 @@ class SessionResultsPage(ft.Column):
 
             # Проверяем, что если студент допущен и присутствовал, то оценка должна быть заполнена
             if admission == "Допущен" and attendance == "Присутствовал" and not grade:
-                self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Для студента {student_name} не указана оценка"))
-                self._page.snack_bar.open = True
+                show_snack(self._page, ft.Text(f"Для студента {student_name} не указана оценка"))
                 self._page.update()
                 return
 
@@ -480,16 +468,14 @@ class SessionResultsPage(ft.Column):
                 # Проверяем, есть ли уже запись с таким же номером и типом ведомости для этого курсанта и предмета
                 if repo.session_result_exists(student_id, self.selected_subject, type_exam, statement_number, statement_tip):
                     # Если запись уже существует, пропускаем сохранение и выводим сообщение
-                    self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
-                    self._page.snack_bar.open = True
+                    show_snack(self._page, ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
                     self._page.update()
                     continue
 
                 # Если записи нет, сохраняем результат
                 repo.add_session_result(self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester)
                 session_get(log_action(self._page, "username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
-        self._page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
-        self._page.snack_bar.open = True
+        show_snack(self._page, ft.Text("Результаты успешно сохранены"))
         self._page.update()
 
     def back_click(self, e):

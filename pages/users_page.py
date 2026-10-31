@@ -13,7 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
-from utils import session_get, session_set, session_clear
+from utils import session_get, session_set, session_clear, show_snack
 
 
 class UsersPage(ft.Column):
@@ -94,24 +94,21 @@ class UsersPage(ft.Column):
         if role not in self.ROLES:
             role = "Пользователь"
         if not username or not password:
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните имя пользователя и пароль"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Заполните имя пользователя и пароль"))
             self._page.update()
             return
         try:
             add_user(username, password, role)
         except Exception:
             # UNIQUE constraint violation — пользователь с таким именем уже существует
-            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь '{username}' уже существует"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text(f"Пользователь '{username}' уже существует"))
             self._page.update()
             return
         log_action(session_get(self._page, "username"), f"Добавлен пользователь {username} с ролью {role}")
         self.new_username.value = ""
         self.new_password.value = ""
         self.load_users()
-        self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пользователь {username} добавлен"))
-        self._page.snack_bar.open = True
+        show_snack(self._page, ft.Text(f"Пользователь {username} добавлен"))
         self._page.update()
 
     def change_password_click(self, e):
@@ -122,16 +119,13 @@ class UsersPage(ft.Column):
             return
         new_password = self.new_password.value.strip()
         if not new_password:
-            self._page.snack_bar = ft.SnackBar(
-                content=ft.Text("Введите новый пароль в поле 'Пароль' и повторите нажатие"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Введите новый пароль в поле 'Пароль' и повторите нажатие"))
             self._page.update()
             return
         update_user_password(user_id, new_password)
         log_action(session_get(self._page, "username"), f"Изменён пароль пользователя ID {user_id}")
         self.new_password.value = ""
-        self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Пароль пользователя '{target[1]}' обновлён"))
-        self._page.snack_bar.open = True
+        show_snack(self._page, ft.Text(f"Пароль пользователя '{target[1]}' обновлён"))
         self._page.update()
 
     def change_role_click(self, e):
@@ -145,15 +139,12 @@ class UsersPage(ft.Column):
         if new_role != ADMIN_ROLE:
             admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
             if len(admins) <= 1 and current_role == ADMIN_ROLE:
-                self._page.snack_bar = ft.SnackBar(
-                    content=ft.Text("Нельзя снять роль администратора с последнего администратора"))
-                self._page.snack_bar.open = True
+                show_snack(self._page, ft.Text("Нельзя снять роль администратора с последнего администратора"))
                 self._page.update()
                 return
         # Нельзя менять собственную роль (иначе можно случайно потерять доступ)
         if user_id == session_get(self._page, "user_id"):
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя изменить собственную роль"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Нельзя изменить собственную роль"))
             self._page.update()
             return
         update_user_role(user_id, new_role)
@@ -165,17 +156,14 @@ class UsersPage(ft.Column):
         user_id = int(e.control.data)
         # Повторная серверная проверка прав (UI может быть обойдён)
         if user_id == session_get(self._page, "user_id"):
-            self._page.snack_bar = ft.SnackBar(content=ft.Text("Нельзя удалить собственного пользователя"))
-            self._page.snack_bar.open = True
+            show_snack(self._page, ft.Text("Нельзя удалить собственного пользователя"))
             self._page.update()
             return
         target = get_user_by_id(user_id)
         if target and target[2] == ADMIN_ROLE:
             admins = [u for u in get_users() if u[2] == ADMIN_ROLE]
             if len(admins) <= 1:
-                self._page.snack_bar = ft.SnackBar(
-                    content=ft.Text("Нельзя удалить последнего администратора"))
-                self._page.snack_bar.open = True
+                show_snack(self._page, ft.Text("Нельзя удалить последнего администратора"))
                 self._page.update()
                 return
         delete_user(user_id)
