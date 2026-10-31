@@ -16,13 +16,15 @@ from pages.registry import get_page
 
 
 class LoginPage(ft.Column):
-    def __init__(self, page):
+    def __init__(self, page: ft.Page):
         super().__init__(
             alignment=ft.MainAxisAlignment.CENTER,       # Вертикальное выравнивание по центру
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,  # Горизонтальное выравнивание по центру
             expand=True                                  # Растягиваем столбец на всю страницу
         )
-        self.page = page
+        # В Flet >= 0.29 у Control.page — свойство только для чтения,
+        # поэтому сохраняем ссылку на страницу в собственном атрибуте _page.
+        self._page = page
         self.username = ft.TextField(label="Имя пользователя", width=300)
         self.password = ft.TextField(label="Пароль", width=300, password=True)
         self.login_button = ft.ElevatedButton("Войти", on_click=self.login_click)
@@ -48,6 +50,7 @@ class LoginPage(ft.Column):
         ]
 
     def login_click(self, e):
+        page = self._page  # ссылка на ft.Page (в Flet >= 0.29 Control.page только для чтения)
         username = self.username.value.strip()
         password = self.password.value.strip()
         if not username or not password:
@@ -57,12 +60,12 @@ class LoginPage(ft.Column):
             if user:
                 # check_user возвращает [(id, username, role)] — ровно 3 поля
                 user_id, username, role = user[0]
-                self.page.session.set("user_id", user_id)
-                self.page.session.set("username", username)
-                self.page.session.set("role", role)
+                page.session.set("user_id", user_id)
+                page.session.set("username", username)
+                page.session.set("role", role)
                 log_action(username, "Вход в систему")
-                self.page.controls.clear()
-                self.page.add(get_page("KantslerApp")(self.page))
+                page.controls.clear()
+                page.add(get_page("KantslerApp")(page))
             else:
                 self.error_text.value = "Неверное имя пользователя или пароль"
-        self.page.update()
+        page.update()

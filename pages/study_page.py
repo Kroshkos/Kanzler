@@ -18,7 +18,7 @@ from pages.registry import get_page
 class StudiWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page            
+        self._page = page            
         self.back_button = ft.ElevatedButton("Назад", on_click=self.back_click)
 
         self.controls = [
@@ -28,14 +28,14 @@ class StudiWorkPage(ft.Column):
 
     # Обработчик нажатия кнопки "Назад" 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()
 
 class VprWorkPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -54,26 +54,26 @@ class VprWorkPage(ft.Column):
 
     # Обработчик нажатия кнопки "Добавить поощрение"
     def encouragement_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("EncouragementWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("EncouragementWorkPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Добавить взыскание"
     def penalty_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("PenaltyWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("PenaltyWorkPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Назад"
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()
 
 class SessionResultsPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -198,7 +198,7 @@ class SessionResultsPage(ft.Column):
             self.group_dropdown.options = []
             self.group_dropdown.visible = False
 
-        self.page.update()
+        self._page.update()
 
     def select_group(self, e):
         # Получаем выбранную группу из выпадающего списка
@@ -210,9 +210,9 @@ class SessionResultsPage(ft.Column):
             self.group_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
             # Показываем сообщение о выборе группы
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбрана группа: {selected_group}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбрана группа: {selected_group}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def update_subject_dropdown(self, e):
         search_text = self.subject_search_field.value.strip()
@@ -233,7 +233,7 @@ class SessionResultsPage(ft.Column):
             self.subject_dropdown.options = []
             self.subject_dropdown.visible = False
 
-        self.page.update()
+        self._page.update()
 
     def select_subject(self, e):
         # Получаем выбранный предмет из выпадающего списка
@@ -245,9 +245,9 @@ class SessionResultsPage(ft.Column):
             self.subject_dropdown.visible = False  # Скрываем выпадающий список после выбора
 
             # Показываем сообщение о выборе предмета
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран предмет: {selected_subject}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран предмет: {selected_subject}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def get_groups_by_name_part(self, search_text):
         # Получаем список групп, которые содержат введенный текст
@@ -255,15 +255,15 @@ class SessionResultsPage(ft.Column):
 
     def show_students_click(self, e):
         if not self.selected_group:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         if not self.selected_subject:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         statement_tip = self.statement_tip_field.value
@@ -271,25 +271,25 @@ class SessionResultsPage(ft.Column):
         typ_exam = self.type_exam_field.value
 
         if not statement_tip or not semester:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
         try:
             date_obj = datetime.strptime(self.date_field.value, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Проверяем, существует ли уже ведомость с такими же параметрами
         if statement_tip != "Индивидуальная" and self.check_statement_exists(self.selected_group, self.selected_subject, date_obj):
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Ведомость с такими параметрами уже существует для этой группы и даты"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Ведомость с такими параметрами уже существует для этой группы и даты"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Получаем список курсантов выбранной группы
@@ -387,7 +387,7 @@ class SessionResultsPage(ft.Column):
             if len(self.students_table.columns) > 5:
                 self.students_table.columns.pop()
 
-        self.page.update()
+        self._page.update()
 
     def update_grade_field_state(self, e, row_index):
         # Получаем строку по индексу
@@ -406,19 +406,19 @@ class SessionResultsPage(ft.Column):
         else:
             grade_dropdown.disabled = True
 
-        self.page.update()
+        self._page.update()
 
     def save_results_click(self, e):
         if not self.selected_group:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите группу"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         if not self.selected_subject:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Выберите предмет"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         date_str = self.date_field.value
@@ -428,18 +428,18 @@ class SessionResultsPage(ft.Column):
         type_exam = self.type_exam_field.value
 
         if not date_str or not statement_number or not semester or not statement_tip or not type_exam:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Заполните все поля"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Преобразуем дату из ДД.ММ.ГГГГ в ГГГГ-ММ-ДД
         try:
             date_obj = datetime.strptime(date_str, "%d.%m.%Y").strftime("%Y-%m-%d")
         except ValueError:
-            self.page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text("Некорректный формат даты. Используйте ДД.ММ.ГГГГ"))
+            self._page.snack_bar.open = True
+            self._page.update()
             return
 
         # Сохраняем результаты для каждого курсанта
@@ -468,9 +468,9 @@ class SessionResultsPage(ft.Column):
 
             # Проверяем, что если студент допущен и присутствовал, то оценка должна быть заполнена
             if admission == "Допущен" and attendance == "Присутствовал" and not grade:
-                self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Для студента {student_name} не указана оценка"))
-                self.page.snack_bar.open = True
-                self.page.update()
+                self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Для студента {student_name} не указана оценка"))
+                self._page.snack_bar.open = True
+                self._page.update()
                 return
 
             # Получаем ID курсанта по ФИО
@@ -479,19 +479,19 @@ class SessionResultsPage(ft.Column):
                 # Проверяем, есть ли уже запись с таким же номером и типом ведомости для этого курсанта и предмета
                 if repo.session_result_exists(student_id, self.selected_subject, type_exam, statement_number, statement_tip):
                     # Если запись уже существует, пропускаем сохранение и выводим сообщение
-                    self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
-                    self.page.snack_bar.open = True
-                    self.page.update()
+                    self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Уже есть запись с таким номером и типом ведомости по предмету {self.selected_subject}"))
+                    self._page.snack_bar.open = True
+                    self._page.update()
                     continue
 
                 # Если записи нет, сохраняем результат
                 repo.add_session_result(self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester)
-                log_action(self.page.session.get("username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
-        self.page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
-        self.page.snack_bar.open = True
-        self.page.update()
+                log_action(self._page.session.get("username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
+        self._page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
+        self._page.snack_bar.open = True
+        self._page.update()
 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()

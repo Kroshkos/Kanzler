@@ -18,7 +18,7 @@ from pages.registry import get_page
 class SearchPage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         
         # Основное поле для поиска по фамилии
         self.search_surname = ft.TextField(label="Фамилия", width=300)
@@ -142,7 +142,7 @@ class SearchPage(ft.Column):
         
         # Добавляем поле на страницу
         self.additional_fields_container.controls.append(field)
-        self.page.update()
+        self._page.update()
 
     # Обработчик выполнения поиска
     def perform_search(self, e):
@@ -202,10 +202,10 @@ class SearchPage(ft.Column):
             self.results_container.controls.append(ft.Text("Курсанты не найдены.", color="red"))
         
         # Обновляем страницу
-        self.page.update()
+        self._page.update()
 
     # Обработчик возврата на главную страницу
     def back_to_main(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()

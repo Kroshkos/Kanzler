@@ -26,8 +26,8 @@ class KantslerApp(ft.Column):
             page.add(get_page("LoginPage")(page))
             page.update()
             return
-        self.page = page
-        self.username = self.page.session.get("username")
+        self._page = page
+        self.username = self._page.session.get("username")
         
         # Кнопки основного меню
         self.search_button = ft.ElevatedButton("Поиск курсанта", width=300, on_click=self.go_to_search_page)
@@ -87,57 +87,57 @@ class KantslerApp(ft.Column):
 
     # Обработчик нажатия кнопки "Поиск курсантов"
     def go_to_search_page(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("SearchPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("SearchPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Кадровая работа"
     def kadri_work_click(self, e):
-        if self.page:
-            self.page.controls.clear()
-            self.page.add(get_page("KadriWorkPage")(self.page))
-            self.page.update()
+        if self._page:
+            self._page.controls.clear()
+            self._page.add(get_page("KadriWorkPage")(self._page))
+            self._page.update()
 
     # Обработчик нажатия кнопки "Учебная работа"
     def studi_work_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("SessionResultsPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("SessionResultsPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Военно-политическая работа"
     def vpr_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("VprWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("VprWorkPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Премии"
     def premia_click(self, e):
-        self.page.controls.clear()        
-        self.page.add(get_page("PremiaWorkPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()        
+        self._page.add(get_page("PremiaWorkPage")(self._page))
+        self._page.update()
 
     # Обработчик нажатия кнопки "Личное дело"
     def personal_file_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("PersonalFilePage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("PersonalFilePage")(self._page))
+        self._page.update()
 
     def users_click(self, e):
         log_action(self.username, "Переход на страницу управления пользователями")
-        self.page.controls.clear()
-        self.page.add(get_page("UsersPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("UsersPage")(self._page))
+        self._page.update()
 
     def logs_click(self, e):
         log_action(self.username, "Переход на страницу журнала")
-        self.page.controls.clear()
-        self.page.add(get_page("LogsPage")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("LogsPage")(self._page))
+        self._page.update()
     
     # Обработчик для кнопки выхода
     def logout_click(self, e):
         log_action(self.username, "Выход из учетной записи")
-        self.page.session.clear()  # Очищаем сессию
-        self.page.controls.clear()
-        self.page.add(get_page("LoginPage")(self.page))  # Возвращаемся на страницу входа
-        self.page.update()
+        self._page.session.clear()  # Очищаем сессию
+        self._page.controls.clear()
+        self._page.add(get_page("LoginPage")(self._page))  # Возвращаемся на страницу входа
+        self._page.update()

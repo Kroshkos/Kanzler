@@ -18,7 +18,7 @@ from pages.registry import get_page
 class PersonalFilePage(ft.Column):
     def __init__(self, page):
         super().__init__()
-        self.page = page
+        self._page = page
         self.scroll = True
         self.expand = True
 
@@ -79,7 +79,7 @@ class PersonalFilePage(ft.Column):
             self.student_dropdown.options = []
             self.student_dropdown.visible = False
 
-        self.page.update()
+        self._page.update()
 
     def select_student(self, e):
         # Получаем выбранного курсанта из выпадающего списка
@@ -98,9 +98,9 @@ class PersonalFilePage(ft.Column):
             self.load_student_data(self.selected_student_id)
 
             # Показываем сообщение о выборе курсанта
-            self.page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
-            self.page.snack_bar.open = True
-            self.page.update()
+            self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Выбран курсант: {selected_student_text}"))
+            self._page.snack_bar.open = True
+            self._page.update()
 
     def load_student_data(self, student_id):
         # Получаем данные курсанта из базы данных
@@ -352,9 +352,9 @@ class PersonalFilePage(ft.Column):
             self.student_info_container.controls.append(row1_layout)
             self.student_info_container.controls.append(row2_layout)
 
-        self.page.update()
+        self._page.update()
 
     def back_click(self, e):
-        self.page.controls.clear()
-        self.page.add(get_page("KantslerApp")(self.page))
-        self.page.update()
+        self._page.controls.clear()
+        self._page.add(get_page("KantslerApp")(self._page))
+        self._page.update()
