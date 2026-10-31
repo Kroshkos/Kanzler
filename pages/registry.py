@@ -1,13 +1,18 @@
 """Реестр страниц: единая точка доступа к классам UI.
 
 Разрыв циклических импортов между модулями пакета ``pages``: страницы
-обращаются друг к другу только через ``registry.PAGES`` (значения — строки с
-именами классов), а не прямыми ``from pages.x import Y``. Реальная связка
+обращаются друг к другу только через ``registry.get_page`` (ленивый поиск
+класса по имени), а не прямыми ``from pages.x import Y``. Реальная связка
 классов выполняется один раз в ``pages/__init__.py`` после определения всех
 классов.
+
+Структура:
+    PAGE_MODULES   — имя класса -> импорт-путь модуля (строки, всегда доступны);
+    _LOADED        — имя класса -> класс (заполняется в __init__.py или лениво);
+    get_page(name) — возвращает класс, при необходимости импортируя модуль.
 """
 
-PAGES = {
+PAGE_MODULES = {
     "LoginPage": "pages.login_page",
     "KantslerApp": "pages.home_page",
     "UsersPage": "pages.users_page",
@@ -28,10 +33,24 @@ PAGES = {
     "PersonalFilePage": "pages.personal_file_page",
 }
 
+# Имена классов, заполняется пакетом pages.__init__ (или лениво в get_page).
+_LOADED: dict = {}
+
 
 def get_page(name):
     """Возвращает класс страницы по имени (лениво, без циклических импортов)."""
-    cls = PAGES.get(name)
-    if cls is None:
+    cls = _LOADED.get(name)
+    if cls is not None:
+        return cls
+    module_path = PAGE_MODULES.get(name)
+    if module_path is None:
         raise KeyError(f"Неизвестная страница: {name}")
+    # Ленивый путь: пакет ещё не связан (например, прямой импорт модуля
+    # страницы вне pages/__init__) — импортируем модуль и берём класс.
+    from importlib import import_module
+    module = import_module(module_path)
+    cls = getattr(module, name, None)
+    if cls is None:
+        raise KeyError(f"Класс {name} не найден в модуле {module_path}")
+    _LOADED[name] = cls
     return cls

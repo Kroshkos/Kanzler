@@ -1318,8 +1318,7 @@ class EditStudentPage(ft.Column):
         self.scroll = True
         self.expand = True
 
-        rows = repo.get_student_full(student_id)
-        student = rows[0] if rows else None  # sqlite3.Row -> доступ по именам колонок
+        student = repo.get_student_full(student_id)  # Optional[sqlite3.Row]
         if student is None:
             self.controls = [
                 ft.Text("Курсант не найден", size=20, color="red"),
