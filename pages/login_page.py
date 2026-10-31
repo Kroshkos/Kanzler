@@ -1,0 +1,68 @@
+import flet as ft
+import pandas as pd
+# tkinter используется только для диалога выбора пути сохранения файлов;
+# импорт выполняется лениво внутри методов, чтобы приложение запускалось
+# даже на системах без установленной среды X11/tkinter.
+import os
+import shutil
+import base64
+from openpyxl.utils import get_column_letter
+from datetime import datetime, timedelta
+from database import add_student, get_students, check_user, search_students_by_multiple_params, add_encouragement, get_encouragements_by_student, add_penalty, get_penalties_by_student, search_students_by_name_part, get_subjects_by_name_part, log_action, get_users, add_user, update_user_role, delete_user, get_logs, get_user_by_id, update_user_password
+# Слой репозиториев: UI больше не пишет SQL напрямую (см. repositories.py)
+import repositories as repo
+from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
+from pages.registry import get_page
+
+
+class LoginPage(ft.Column):
+    def __init__(self, page):
+        super().__init__(
+            alignment=ft.MainAxisAlignment.CENTER,       # Вертикальное выравнивание по центру
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,  # Горизонтальное выравнивание по центру
+            expand=True                                  # Растягиваем столбец на всю страницу
+        )
+        self.page = page
+        self.username = ft.TextField(label="Имя пользователя", width=300)
+        self.password = ft.TextField(label="Пароль", width=300, password=True)
+        self.login_button = ft.ElevatedButton("Войти", on_click=self.login_click)
+        self.error_text = ft.Text(color="red")
+        
+        # Оборачиваем элементы в контейнер для дополнительного контроля выравнивания
+        self.controls = [
+            ft.Container(
+                content=ft.Column(
+                    controls=[
+                        ft.Text("Вход в систему", size=20, weight="bold"),
+                        self.username,
+                        self.password,
+                        self.login_button,
+                        self.error_text
+                    ],
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=10
+                ),
+                padding=20
+            )
+        ]
+
+    def login_click(self, e):
+        username = self.username.value.strip()
+        password = self.password.value.strip()
+        if not username or not password:
+            self.error_text.value = "Заполните все поля"
+        else:
+            user = check_user(username, password)
+            if user:
+                # check_user возвращает [(id, username, role)] — ровно 3 поля
+                user_id, username, role = user[0]
+                self.page.session.set("user_id", user_id)
+                self.page.session.set("username", username)
+                self.page.session.set("role", role)
+                log_action(username, "Вход в систему")
+                self.page.controls.clear()
+                self.page.add(get_page("KantslerApp")(self.page))
+            else:
+                self.error_text.value = "Неверное имя пользователя или пароль"
+        self.page.update()
