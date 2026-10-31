@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class KadriWorkPage(ft.Column):
@@ -1216,7 +1217,7 @@ class AddStudentPage(ft.Column):
             self._page.snack_bar = ft.SnackBar(content=ft.Text("Курсант успешно добавлен"))
             self._page.snack_bar.open = True
             self._page.update()
-            log_action(self._page.session.get("username"), f"Добавлен студент: {student_data['o_surname']} {student_data['o_name']} {student_data['o_lastname']}")
+            log_action(session_get(self._page, "username"), f"Добавлен студент: {student_data['o_surname']} {student_data['o_name']} {student_data['o_lastname']}")
         except Exception as ex:
             self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))
             self._page.snack_bar.open = True
@@ -1427,7 +1428,7 @@ class EditStudentPage(ft.Column):
             self._page.snack_bar.open = True
             self._page.update()
             if ok:
-                log_action(self._page.session.get("username"),
+                log_action(session_get(self._page, "username"),
                            f"Отредактирован студент ID {self.student_id}")
         except Exception as ex:
             self._page.snack_bar = ft.SnackBar(content=ft.Text(f"Ошибка: {ex}"))

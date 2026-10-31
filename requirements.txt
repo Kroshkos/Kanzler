@@ -1,4 +1,4 @@
-flet>=0.28,<1.0
+flet==0.28.3  # зафиксировано: в Flet >= 0.29 API Control.page и page.session изменились
 pandas
 openpyxl
 pytest

@@ -13,6 +13,7 @@ from database import add_student, get_students, check_user, search_students_by_m
 import repositories as repo
 from constants import ROLES, ADMIN_ROLE, DEFAULT_ROLE, EDITABLE_STUDENT_FIELDS
 from pages.registry import get_page
+from utils import session_get, session_set, session_clear
 
 
 class StudiWorkPage(ft.Column):
@@ -486,7 +487,7 @@ class SessionResultsPage(ft.Column):
 
                 # Если записи нет, сохраняем результат
                 repo.add_session_result(self.selected_group, self.selected_subject, type_exam, date_obj, statement_number, statement_tip, student_id, admission, attendance, grade, semester)
-                log_action(self._page.session.get("username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
+                session_get(log_action(self._page, "username"), f"Добавлен результат для группы {self.selected_group} по предмету {self.selected_subject} типа {type_exam} даты {date_obj} номера ведомости {statement_number} типа {statement_tip} семестра {semester}")
         self._page.snack_bar = ft.SnackBar(content=ft.Text("Результаты успешно сохранены"))
         self._page.snack_bar.open = True
         self._page.update()

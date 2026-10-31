@@ -17,4 +17,4 @@ def main(page: ft.Page):
     page.add(LoginPage(page))
 
 if __name__ == "__main__":
-    ft.app(target=main)
+    ft.run(main)  # ft.app() устарел (DeprecationWarning) — используется ft.run()
