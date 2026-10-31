@@ -12,35 +12,41 @@ def validate_student_data(full_name, course, group_name):
 
 
 # --- Совместимость API page.session между версиями Flet ---------------------
-# В Flet 0.28.x page.session — это SessionStorage с методами set()/get();
-# в Flet >= 0.31/1.0 — dict-подобный Session без метода set()
-# (отсюда AttributeError: 'Session' object has no attribute 'set').
-# Функции ниже работают с обоими вариантами API.
+# * Flet 0.28.x: page.session — это SessionStorage с методами set()/get()/clear().
+# * Flet >= 0.70/0.80/1.0: page.session — объект Session. Он НЕ поддерживает
+#   item assignment (session[key] = value -> TypeError) и НЕ имеет set()/get().
+#   Хранилище данных сессии переехало в page.session.store (SessionStore),
+#   где есть методы set()/get()/contains_key()/remove()/clear().
+# Функции ниже автоматически определяют доступный API.
+
+
+def _session_store(page: ft.Page):
+    """Возвращает объект-хранилище session независимо от версии Flet."""
+    session = page.session
+    # Flet >= 0.70: хранилище доступно через property .store
+    store = getattr(session, "store", None)
+    if store is not None and hasattr(store, "set"):
+        return store
+    # Flet 0.28.x: сам session и есть SessionStorage
+    if hasattr(session, "set"):
+        return session
+    raise RuntimeError(
+        f"Неизвестный API page.session ({type(session).__name__}). "
+        "Обновите utils.py под текущую версию Flet."
+    )
+
 
 def session_set(page: ft.Page, key: str, value):
     """Сохраняет значение в session-хранилище страницы (любая версия Flet)."""
-    session = page.session
-    if hasattr(session, "set"):   # Flet 0.28.x (SessionStorage)
-        session.set(key, value)
-    else:                          # Flet >= 0.31 (dict-like Session)
-        session[key] = value
+    _session_store(page).set(key, value)
 
 
 def session_get(page: ft.Page, key: str, default=None):
     """Читает значение из session-хранилища страницы (любая версия Flet)."""
-    session = page.session
-    if hasattr(session, "get"):   # оба API поддерживают get()
-        value = session.get(key)
-    else:                          # чистый dict без get() — на всякий случай
-        value = session[key] if key in session else None
+    value = _session_store(page).get(key)
     return default if value is None else value
 
 
 def session_clear(page: ft.Page):
     """Полностью очищает session-хранилище страницы (любая версия Flet)."""
-    session = page.session
-    if hasattr(session, "clear"):
-        session.clear()
-    else:
-        for key in list(session.keys()):
-            del session[key]
+    _session_store(page).clear()
