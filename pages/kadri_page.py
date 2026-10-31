@@ -948,10 +948,13 @@ class AddStudentPage(ft.Column):
         ]
 
     # Обработчик загрузки фотографии
-    def handle_photo_upload(self, e: ft.FilePickerResultEvent):
-        if e.files:
+    def handle_photo_upload(self, e):
+        # В Flet >= 0.80 pick_files() возвращает list[FilePickerFile] напрямую,
+        # а older API присылал объект FilePickerResultEvent с полем .files.
+        files = getattr(e, "files", e) or []
+        if files:
             # Получаем путь к выбранному файлу
-            file_path = e.files[0].path
+            file_path = files[0].path
 
             # Читаем файл и кодируем его в Base64
             with open(file_path, "rb") as image_file:
