@@ -44,7 +44,7 @@ class LogsPage(ft.Column):
                 ft.dropdown.Option("Все строки"),
             ],
             value="10",  # Значение по умолчанию
-            on_change=self.filter_logs
+            on_select=self.filter_logs
         )
 
         # Кнопка для экспорта в txt

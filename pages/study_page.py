@@ -90,7 +90,7 @@ class SessionResultsPage(ft.Column):
             width=300,
             options=[],  # Начально пустой список
             visible=False,  # Скрыт по умолчанию
-            on_change=self.select_group
+            on_select=self.select_group
         )
 
         # Поле для ввода предмета с автодополнением
@@ -105,7 +105,7 @@ class SessionResultsPage(ft.Column):
             width=300,
             options=[],  # Начально пустой список
             visible=False,  # Скрыт по умолчанию
-            on_change=self.select_subject
+            on_select=self.select_subject
         )
 
         # Поля для выбора типа экзамена
@@ -334,7 +334,7 @@ class SessionResultsPage(ft.Column):
                     ft.dropdown.Option("Не допущен")
                 ],
                 value="Допущен",
-                on_change=lambda e, row_index=i: self.update_grade_field_state(e, row_index)
+                on_select=lambda e, row_index=i: self.update_grade_field_state(e, row_index)
             )
 
             # Поле для присутствия
@@ -344,7 +344,7 @@ class SessionResultsPage(ft.Column):
                     ft.dropdown.Option("Отсутствовал")
                 ],
                 value="Присутствовал",
-                on_change=lambda e, row_index=i: self.update_grade_field_state(e, row_index)
+                on_select=lambda e, row_index=i: self.update_grade_field_state(e, row_index)
             )
 
             # Поле для оценки

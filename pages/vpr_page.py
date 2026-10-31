@@ -33,7 +33,7 @@ class EncouragementWorkPage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
         self.encouragement_type_field = ft.Dropdown(
             label="Тип поощерения",
@@ -235,7 +235,7 @@ class PenaltyWorkPage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Поля для ввода данных о взыскании

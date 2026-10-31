@@ -34,7 +34,7 @@ class PersonalFilePage(ft.Column):
             width=500,
             options=[],
             visible=False,
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Контейнер для отображения данных курсанта
@@ -139,12 +139,14 @@ class PersonalFilePage(ft.Column):
                 base64_string = student_data[24].strip()  # Удаляем лишние пробелы и переносы
 
                 if is_valid_base64(base64_string):
+                    # В Flet >= 0.80 параметр src_base64 удалён: base64 передаётся
+                    # через src в формате data-URI.
                     photo_container.controls.append(
                         ft.Image(
-                            src_base64=base64_string,
+                            src=f"data:image/jpeg;base64,{base64_string}",
                             width=300,
                             height=400,
-                            fit=ft.ImageFit.COVER,
+                            fit=ft.BoxFit.COVER,
                             border_radius=10,
                         )
                     )
@@ -153,10 +155,10 @@ class PersonalFilePage(ft.Column):
                     if is_valid_base64(base64_string):
                         photo_container.controls.append(
                             ft.Image(
-                                src_base64=base64_string,
+                                src=f"data:image/jpeg;base64,{base64_string}",
                                 width=300,
                                 height=400,
-                                fit=ft.ImageFit.COVER,
+                                fit=ft.BoxFit.COVER,
                                 border_radius=10,
                             )
                         )

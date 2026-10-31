@@ -46,7 +46,7 @@ class SearchPage(ft.Column):
                 ft.dropdown.Option("Навыки"),
 
             ],
-            on_change=self.add_additional_field
+            on_select=self.add_additional_field
         )
         
         # Контейнер для дополнительных полей

@@ -35,7 +35,7 @@ class PositionChangePage(ft.Column):
             width=500,
             options=[],  # Начально пустой список
             visible=False,  # Скрыт по умолчанию
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Поля для ввода данных о должности
@@ -229,7 +229,7 @@ class RankChangePage(ft.Column):
             width=500,
             options=[],  # Начально пустой список
             visible=False,  # Скрыт по умолчанию
-            on_change=self.select_student
+            on_select=self.select_student
         )
 
         # Поля для ввода данных о должности

@@ -145,7 +145,7 @@ class AddStudentPage(ft.Column):
             title=ft.Text("Общие данные"),
             subtitle=ft.Text("Основная информация о курсанте"),
             affinity=ft.TileAffinity.PLATFORM,
-            initially_expanded=True,
+            expanded=True,
             maintain_state=True,
             collapsed_text_color=ft.Colors.RED,
             text_color=ft.Colors.RED,
@@ -161,7 +161,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -171,7 +171,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -182,7 +182,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -190,7 +190,7 @@ class AddStudentPage(ft.Column):
                                     self.o_place_of_birth,
                                 ],
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -201,7 +201,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -212,7 +212,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -220,12 +220,12 @@ class AddStudentPage(ft.Column):
                                     self.kontact_residential_address,
                                 ],
                             ),
-                            margin=ft.margin.only(bottom=10),
+                            margin=ft.Margin.only(bottom=10),
                         ),
                         ft.ExpansionTile(
                             title=ft.Text("Дополнительные данные"),
                             affinity=ft.TileAffinity.LEADING,
-                            initially_expanded=False,
+                            expanded=False,
                             collapsed_text_color=ft.Colors.BLUE,
                             text_color=ft.Colors.BLUE,
                             controls=[
@@ -236,7 +236,7 @@ class AddStudentPage(ft.Column):
                                         ],
                                         spacing=5,
                                     ),
-                                    margin=ft.margin.only(bottom=10, top=10),
+                                    margin=ft.Margin.only(bottom=10, top=10),
                                 ),
                                 ft.Container(
                                     content=ft.Row(
@@ -247,7 +247,7 @@ class AddStudentPage(ft.Column):
                                         ],
                                         spacing=5,
                                     ),
-                                    margin=ft.margin.only(bottom=10, top=10),
+                                    margin=ft.Margin.only(bottom=10, top=10),
                                 ),
                                 ft.Container(
                                     content=ft.Row(
@@ -258,7 +258,7 @@ class AddStudentPage(ft.Column):
                                         ],
                                         spacing=5,
                                     ),
-                                    margin=ft.margin.only(bottom=10, top=10),
+                                    margin=ft.Margin.only(bottom=10, top=10),
                                 ),
                             ],
                         ),
@@ -328,7 +328,7 @@ class AddStudentPage(ft.Column):
             title=ft.Text("Личные документы"),
             subtitle=ft.Text("Личные документы курсанта"),
             affinity=ft.TileAffinity.PLATFORM,
-            initially_expanded=False,
+            expanded=False,
             maintain_state=True,
             collapsed_text_color=ft.Colors.RED,
             text_color=ft.Colors.RED,
@@ -336,7 +336,7 @@ class AddStudentPage(ft.Column):
                 ft.ExpansionTile(
                     title=ft.Text("Паспорт"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -349,7 +349,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -359,7 +359,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -368,14 +368,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Военный билет"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -386,7 +386,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -397,7 +397,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -406,7 +406,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -416,7 +416,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -428,7 +428,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -440,7 +440,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -450,7 +450,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -462,14 +462,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),  
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("ИНН"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -480,14 +480,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("СНИЛС"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -498,14 +498,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("ОМС"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -516,14 +516,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Документ об уровне образования"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -535,7 +535,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -546,7 +546,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -555,7 +555,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -565,7 +565,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -575,14 +575,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Водительское удостоверение"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -595,7 +595,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -606,14 +606,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Удостоверение ветерана боевых действий"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -626,7 +626,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),   
                     ],
                 ),
@@ -636,7 +636,7 @@ class AddStudentPage(ft.Column):
         pvk_info = ft.ExpansionTile(
             title=ft.Text("Документы ПВК"),
             affinity=ft.TileAffinity.PLATFORM,
-            initially_expanded=False,
+            expanded=False,
             maintain_state=True,
             collapsed_text_color=ft.Colors.RED,
             text_color=ft.Colors.RED,
@@ -650,7 +650,7 @@ class AddStudentPage(ft.Column):
                         ],
                         spacing=5,
                     ),
-                    margin=ft.margin.only(bottom=10, top=10),
+                    margin=ft.Margin.only(bottom=10, top=10),
                 ),
                 ft.Container(
                     content=ft.Row(
@@ -661,7 +661,7 @@ class AddStudentPage(ft.Column):
                         ],
                         spacing=5,
                     ),
-                    margin=ft.margin.only(bottom=10, top=10),
+                    margin=ft.Margin.only(bottom=10, top=10),
                 ),
             ],
         )
@@ -701,7 +701,7 @@ class AddStudentPage(ft.Column):
             title=ft.Text("Информация о семье"),
             subtitle=ft.Text("Данные о родственниках курсанта"),
             affinity=ft.TileAffinity.PLATFORM,
-            initially_expanded=False,
+            expanded=False,
             maintain_state=True,
             collapsed_text_color=ft.Colors.RED,
             text_color=ft.Colors.RED,
@@ -709,7 +709,7 @@ class AddStudentPage(ft.Column):
                 ft.ExpansionTile(
                     title=ft.Text("Общие данные"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -722,7 +722,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -731,14 +731,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Данные отца"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -751,7 +751,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -762,7 +762,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -773,7 +773,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -784,14 +784,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ), 
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Данные матери"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -804,7 +804,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -815,7 +815,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -826,7 +826,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),  
                         ft.Container(
                             content=ft.Row(
@@ -836,7 +836,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -845,14 +845,14 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),      
                     ],
                 ),
                 ft.ExpansionTile(
                     title=ft.Text("Другая информация"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -863,7 +863,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
@@ -881,7 +881,7 @@ class AddStudentPage(ft.Column):
         da_info = ft.ExpansionTile(
             title=ft.Text("Данные при поступлении"),
             affinity=ft.TileAffinity.PLATFORM,
-            initially_expanded=False,
+            expanded=False,
             maintain_state=True,
             collapsed_text_color=ft.Colors.RED,
             text_color=ft.Colors.RED,
@@ -889,7 +889,7 @@ class AddStudentPage(ft.Column):
                 ft.ExpansionTile(
                     title=ft.Text("Баллы при поступлении"),
                     affinity=ft.TileAffinity.LEADING,
-                    initially_expanded=False,
+                    expanded=False,
                     collapsed_text_color=ft.Colors.BLUE,
                     text_color=ft.Colors.BLUE,
                     controls=[
@@ -902,7 +902,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -913,7 +913,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                         ft.Container(
                             content=ft.Row(
@@ -922,7 +922,7 @@ class AddStudentPage(ft.Column):
                                 ],
                                 spacing=5,
                             ),
-                            margin=ft.margin.only(bottom=10, top=10),
+                            margin=ft.Margin.only(bottom=10, top=10),
                         ),
                     ],
                 ),
